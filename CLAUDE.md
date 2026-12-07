@@ -11,8 +11,10 @@ RepSetMemo is a workout tracker for the gym. Add exercises to a workout routine.
 - TypeScript
 - React Router: routing between pages
 - CSS Modules: component-scoped styles (`*.module.css`)
-- Jest + React Testing Library: unit and component tests
+- Vitest + React Testing Library: unit and component tests
 - Dexie: local IndexedDB database
+
+This tech stack is used because it's fast and requires minimal setup. The locally stored database removes the need for a server and it works offline.
 
 ## Code conventions
 
@@ -23,13 +25,14 @@ RepSetMemo is a workout tracker for the gym. Add exercises to a workout routine.
 
 - Each function does one thing.
 - Use React Context only when global state is needed; otherwise keep state local.
-- Write Jest tests during implementation, next to the code they test, not afterwards.
+- Write Vitest tests during implementation, next to the code they test, not afterwards.
 
 ## Rules
 
 - Do not add or swap dependencies without asking first.
 - Never commit directly to `main`. Work in feature branches.
 - Ask before making complex code changes.
+- Do not change database.
 
 ## Project structure
 
