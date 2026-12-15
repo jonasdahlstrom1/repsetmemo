@@ -1,0 +1,34 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { getPreviousSets, getSetsForWorkout } from '../db/sets'
+import type { WorkoutSet } from '../types/models'
+
+/**
+ * The sets logged in a workout. Updates automatically when sets are
+ * logged, changed or deleted.
+ *
+ * @param workoutId - The workout id.
+ * @returns The sets in logging order within each exercise, or undefined
+ *   while loading.
+ */
+export function useWorkoutSets(workoutId: number): WorkoutSet[] | undefined {
+  return useLiveQuery(() => getSetsForWorkout(workoutId), [workoutId])
+}
+
+/**
+ * The sets of an exercise from the most recent earlier workout, used to
+ * prefill the current workout.
+ *
+ * @param exerciseId - The exercise id.
+ * @param currentWorkoutId - The workout being logged, which is skipped.
+ * @returns The previous sets (empty if there are none), or undefined
+ *   while loading.
+ */
+export function usePreviousSets(
+  exerciseId: number,
+  currentWorkoutId: number,
+): WorkoutSet[] | undefined {
+  return useLiveQuery(
+    () => getPreviousSets(exerciseId, currentWorkoutId),
+    [exerciseId, currentWorkoutId],
+  )
+}

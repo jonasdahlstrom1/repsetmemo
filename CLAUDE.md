@@ -93,7 +93,7 @@ src/
   pages/        Route-level pages (<Name>Page.tsx), wired up in routes.tsx
   context/      (planned) React Context providers for global state
   db/           Dexie database setup (database.ts: schema and the `db` instance) and one data-access file per table (exercises.ts, routines.ts, workouts.ts, sets.ts), backup.ts (export/import), persist.ts (persistent storage) and assertExists.ts (reference checks used inside transactions)
-  hooks/        (planned) Custom React hooks
+  hooks/        Live-query hooks over the db functions (useExercises.ts, useRoutines.ts, useWorkouts.ts, useSets.ts): undefined while loading, null for a missing record
   types/        Shared TypeScript types (models.ts: Exercise, Routine, Workout, WorkoutSet)
   utils/        Small pure helper functions (normalizeName.ts, setValues.ts, parseSetInput.ts, validateBackup.ts)
   styles/       Global CSS (global.css: variables, reset, app shell)
