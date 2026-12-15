@@ -92,12 +92,12 @@ src/
   components/   (planned) Reusable UI components (Component.tsx + Component.module.css + Component.test.tsx)
   pages/        (planned) Route-level pages
   context/      (planned) React Context providers for global state
-  db/           (planned) Dexie database setup and data-access functions
+  db/           Dexie database setup and data-access functions (database.ts: schema and the `db` instance)
   hooks/        (planned) Custom React hooks
   types/        Shared TypeScript types (models.ts: Exercise, Routine, Workout, WorkoutSet)
   utils/        (planned) Small pure helper functions
   styles/       Global CSS (global.css: variables, reset, app shell)
-  test/         Vitest setup (setup.ts: jest-dom matchers, fake-indexeddb, cleanup)
+  test/         Vitest setup (setup.ts: jest-dom matchers, fake-indexeddb, cleanup) and helpers (resetDatabase.ts)
   App.tsx       Routes
   App.test.tsx  App tests
   main.tsx      Entry point
