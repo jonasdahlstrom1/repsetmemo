@@ -2,7 +2,9 @@
 
 ## Project
 
-RepSetMemo is a workout tracker for the gym. Add exercises to a workout routine. You log the reps, sets and weight for each exercise so you can follow your progress over time and apply progressive overload.
+RepSetMemo is a mobile-first web app for tracking gym workouts. Add exercises to a workout routine. You log the reps, sets and weight for each exercise so you can follow your progress over time and apply progressive overload.
+
+The app is mainly used on a phone, in the gym, often with one hand and between sets. All UI text is in English.
 
 ## Tech stack
 
@@ -13,13 +15,53 @@ RepSetMemo is a workout tracker for the gym. Add exercises to a workout routine.
 - CSS Modules: component-scoped styles (`*.module.css`)
 - Vitest + React Testing Library: unit and component tests
 - Dexie: local IndexedDB database
+- ESLint (included in the Vite template) and Prettier (to be added): linting and formatting
 
 This tech stack is used because it's fast and requires minimal setup. The locally stored database removes the need for a server and it works offline.
+
+The app is not a PWA. Do not add a service worker or web app manifest.
+
+## Commands
+
+Fill in when the project is scaffolded:
+
+- `npm run dev`: start the dev server
+- `npm run build`: type-check and build for production
+- `npm run test`: run Vitest
+- `npm run lint`: run ESLint
+- `npm run format`: format with Prettier
+
+## Domain model
+
+- **Exercise**: a movement, e.g. "Bench press".
+- **Routine**: a reusable template, an ordered list of exercises.
+- **Workout**: one logged gym session, usually started from a routine, with a date.
+- **Set**: one set of an exercise within a workout: reps and weight.
+
+Weight is always in kilograms (kg). There is no unit setting and no lbs conversion.
+
+## UI and design principles
+
+- Mobile-first: write base styles for narrow screens (360–430 px) and use `min-width` media queries for larger screens. Never use `max-width` media queries for layout.
+- Touch targets are at least 44×44 px. Place primary actions within thumb reach, at the bottom of the screen.
+- Number inputs use `inputmode="numeric"` for reps and `inputmode="decimal"` for weight, so the right keyboard is shown.
+- Logging during a workout must be fast: as few taps as possible per set. Prefill with the values from the previous workout to support progressive overload.
+- Use `100dvh` instead of `100vh` and respect `env(safe-area-inset-*)`.
+- Accessibility: semantic HTML, labels on all inputs, visible focus and sufficient color contrast.
+- Verify layouts in a mobile viewport (e.g. 375×812) before desktop.
+
+## Data protection
+
+All data is stored locally in the browser, so it can be lost if the browser clears storage.
+
+- Request persistent storage with `navigator.storage.persist()` on startup.
+- Let the user export all data to a JSON file and import it again (backup and restore).
+- Validate imported data before writing it to the database. Never partially import: an import either succeeds fully or changes nothing.
 
 ## Code conventions
 
 - Format all code with Prettier.
-- Add a documentation comment (JSDoc/TSDoc) to every function and component: what it does, its parameters and its return value.
+- Add a documentation comment (JSDoc/TSDoc) to every exported function, component and hook: what it does, its parameters and its return value. Test files and trivial inline callbacks do not need one.
 
 ## Architecture
 
@@ -32,7 +74,7 @@ This tech stack is used because it's fast and requires minimal setup. The locall
 - Do not add or swap dependencies without asking first.
 - Never commit directly to `main`. Work in feature branches.
 - Ask before making complex code changes.
-- Do not change database.
+- Do not change the Dexie schema or bump its version without asking first. Schema changes require a migration.
 
 ## Project structure
 
