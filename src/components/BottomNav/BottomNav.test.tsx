@@ -47,6 +47,24 @@ describe('BottomNav', () => {
     )
   })
 
+  it('marks Routines as current on the exercises page', () => {
+    renderAt('/exercises')
+
+    expect(screen.getByRole('link', { name: 'Routines' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(screen.getAllByRole('link', { current: 'page' })).toHaveLength(1)
+  })
+
+  it('does not match paths that only share a prefix', () => {
+    renderAt('/routinesxyz')
+
+    expect(screen.getByRole('link', { name: 'Routines' })).not.toHaveAttribute(
+      'aria-current',
+    )
+  })
+
   it('marks a section as current on its sub-pages', () => {
     renderAt('/routines/3')
 

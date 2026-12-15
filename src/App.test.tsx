@@ -82,4 +82,15 @@ describe('App', () => {
       'aria-current',
     )
   })
+
+  it('reaches the exercises page from Routines', async () => {
+    const user = userEvent.setup()
+    renderAt('/routines')
+
+    await user.click(screen.getByRole('link', { name: 'Manage exercises' }))
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Exercises' }),
+    ).toHaveFocus()
+  })
 })

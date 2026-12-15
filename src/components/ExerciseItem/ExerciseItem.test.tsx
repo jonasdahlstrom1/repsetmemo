@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../db/database'
@@ -58,9 +58,11 @@ describe('ExerciseItem', () => {
     await user.type(field, 'Back squat{Enter}')
 
     // The parent would pass the new name; this test keeps the old prop
-    expect(
-      await screen.findByRole('button', { name: 'Rename Squat' }),
-    ).toHaveFocus()
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Rename Squat' }),
+      ).toHaveFocus(),
+    )
     expect((await db.exercises.get(id))?.name).toBe('Back squat')
     expect(onRenamed).toHaveBeenCalledWith('Renamed to Back squat')
   })
@@ -90,8 +92,10 @@ describe('ExerciseItem', () => {
     await user.clear(field)
     await user.type(field, 'deadlift{Enter}')
 
-    expect(field).toHaveAccessibleDescription(
-      'An exercise named "Deadlift" already exists',
+    await waitFor(() =>
+      expect(field).toHaveAccessibleDescription(
+        'An exercise named "Deadlift" already exists',
+      ),
     )
     expect(field).toHaveAttribute('aria-invalid', 'true')
   })
@@ -119,8 +123,8 @@ describe('ExerciseItem', () => {
       screen.getByRole('button', { name: 'Delete Squat for good' }),
     )
 
+    await waitFor(() => expect(onDeleted).toHaveBeenCalledWith('Deleted Squat'))
     expect(await db.exercises.get(id)).toBeUndefined()
-    expect(onDeleted).toHaveBeenCalledWith('Deleted Squat')
   })
 
   it('explains why an exercise with logged sets cannot be deleted', async () => {
@@ -137,6 +141,10 @@ describe('ExerciseItem', () => {
       'An exercise with logged sets cannot be deleted',
     )
     expect(await db.exercises.get(exercise.id)).toBeDefined()
-    expect(screen.getByRole('button', { name: 'Rename Squat' })).toHaveFocus()
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Rename Squat' }),
+      ).toHaveFocus(),
+    )
   })
 })

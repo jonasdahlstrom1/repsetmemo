@@ -27,6 +27,11 @@
   --touch-target: 44px;
   --radius: 0.5rem;
   --content-max-width: 40rem;
+  /* Bottom navigation: link row, then 1px border and the safe area */
+  --bottom-nav-link-height: calc(var(--touch-target) + var(--space-2));
+  --bottom-nav-height: calc(
+    var(--bottom-nav-link-height) + 1px + var(--safe-bottom)
+  );
 
   /* Safe areas (notches, home indicator) */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -152,8 +157,14 @@ button {
   padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
 }
 
+/*
+ * A column, so a page can fill the height and push its primary action
+ * to the bottom (e.g. with margin-top: auto).
+ */
 main {
   flex: 1;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   padding: var(--space-4);
 }
