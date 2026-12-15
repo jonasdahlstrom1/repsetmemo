@@ -1,0 +1,320 @@
+import type { Exercise, Routine, Workout, WorkoutSet } from '../types/models'
+import { isValidReps, isValidWeightKg } from './setValues'
+
+/** Identifies a RepSetMemo backup file. */
+export const BACKUP_APP = 'repsetmemo'
+
+/** Version of the backup file format (not the database schema). */
+export const BACKUP_VERSION = 1
+
+/** The contents of a backup file. */
+export interface BackupData {
+  app: typeof BACKUP_APP
+  version: typeof BACKUP_VERSION
+  /** When the backup was made, as an ISO 8601 string. */
+  exportedAt: string
+  exercises: Exercise[]
+  routines: Routine[]
+  workouts: Workout[]
+  sets: WorkoutSet[]
+}
+
+/** The outcome of validating a backup. */
+export type BackupValidationResult =
+  { ok: true; data: BackupData } | { ok: false; error: string }
+
+/** Raised for the first problem found in a backup. */
+class BackupError extends Error {}
+
+type UnknownRecord = Record<string, unknown>
+
+/**
+ * Validates parsed backup JSON. Checks the format, every record, unique ids
+ * and names, and that references between records point to existing records.
+ * Unknown fields are dropped from the returned data.
+ *
+ * @param input - The parsed JSON of a backup file.
+ * @returns The cleaned backup data, or the first problem found.
+ */
+export function validateBackup(input: unknown): BackupValidationResult {
+  try {
+    const data = parseBackup(input)
+    assertUniqueIds(data)
+    assertUniqueExerciseNames(data.exercises)
+    assertReferencesExist(data)
+    return { ok: true, data }
+  } catch (error) {
+    if (error instanceof BackupError) {
+      return { ok: false, error: error.message }
+    }
+    throw error
+  }
+}
+
+/**
+ * Parses the top level of a backup and every record in it.
+ *
+ * @param input - The parsed JSON.
+ * @returns The backup with cleaned records.
+ * @throws BackupError if the format or a record is invalid.
+ */
+function parseBackup(input: unknown): BackupData {
+  const root = asRecord(input, 'Backup')
+  if (root.app !== BACKUP_APP) {
+    throw new BackupError('Not a RepSetMemo backup')
+  }
+  if (root.version !== BACKUP_VERSION) {
+    throw new BackupError(`Unsupported backup version: ${String(root.version)}`)
+  }
+  return {
+    app: BACKUP_APP,
+    version: BACKUP_VERSION,
+    exportedAt: readDate(root, 'exportedAt', 'Backup'),
+    exercises: readArray(root, 'exercises').map(parseExercise),
+    routines: readArray(root, 'routines').map(parseRoutine),
+    workouts: readArray(root, 'workouts').map(parseWorkout),
+    sets: readArray(root, 'sets').map(parseSet),
+  }
+}
+
+/**
+ * Parses one exercise.
+ *
+ * @param value - The raw record.
+ * @param index - Its position, for error messages.
+ * @returns The cleaned exercise.
+ */
+function parseExercise(value: unknown, index: number): Exercise {
+  const path = `exercises[${index}]`
+  const record = asRecord(value, path)
+  return {
+    id: readId(record, 'id', path),
+    name: readName(record, path),
+  }
+}
+
+/**
+ * Parses one routine.
+ *
+ * @param value - The raw record.
+ * @param index - Its position, for error messages.
+ * @returns The cleaned routine.
+ */
+function parseRoutine(value: unknown, index: number): Routine {
+  const path = `routines[${index}]`
+  const record = asRecord(value, path)
+  const exerciseIds = record.exerciseIds
+  if (!Array.isArray(exerciseIds) || !exerciseIds.every(isPositiveInteger)) {
+    throw new BackupError(`${path}.exerciseIds must be a list of ids`)
+  }
+  return {
+    id: readId(record, 'id', path),
+    name: readName(record, path),
+    exerciseIds: [...exerciseIds],
+  }
+}
+
+/**
+ * Parses one workout.
+ *
+ * @param value - The raw record.
+ * @param index - Its position, for error messages.
+ * @returns The cleaned workout.
+ */
+function parseWorkout(value: unknown, index: number): Workout {
+  const path = `workouts[${index}]`
+  const record = asRecord(value, path)
+  const workout: Workout = {
+    id: readId(record, 'id', path),
+    date: readDate(record, 'date', path),
+  }
+  if (record.routineId !== undefined) {
+    workout.routineId = readId(record, 'routineId', path)
+  }
+  return workout
+}
+
+/**
+ * Parses one set.
+ *
+ * @param value - The raw record.
+ * @param index - Its position, for error messages.
+ * @returns The cleaned set.
+ */
+function parseSet(value: unknown, index: number): WorkoutSet {
+  const path = `sets[${index}]`
+  const record = asRecord(value, path)
+  if (!isValidReps(record.reps)) {
+    throw new BackupError(`${path}.reps must be a positive whole number`)
+  }
+  if (!isValidWeightKg(record.weightKg)) {
+    throw new BackupError(`${path}.weightKg must be zero or more`)
+  }
+  if (!Number.isInteger(record.order) || (record.order as number) < 0) {
+    throw new BackupError(`${path}.order must be a whole number from 0`)
+  }
+  return {
+    id: readId(record, 'id', path),
+    workoutId: readId(record, 'workoutId', path),
+    exerciseId: readId(record, 'exerciseId', path),
+    reps: record.reps,
+    weightKg: record.weightKg,
+    order: record.order as number,
+  }
+}
+
+/**
+ * Checks that ids are unique within each table.
+ *
+ * @param data - The parsed backup.
+ * @throws BackupError naming the first table with a duplicate id.
+ */
+function assertUniqueIds(data: BackupData): void {
+  const tables = {
+    exercises: data.exercises,
+    routines: data.routines,
+    workouts: data.workouts,
+    sets: data.sets,
+  }
+  for (const [table, records] of Object.entries(tables)) {
+    const ids = records.map((record) => record.id)
+    if (new Set(ids).size !== ids.length) {
+      throw new BackupError(`Duplicate id in ${table}`)
+    }
+  }
+}
+
+/**
+ * Checks that no two exercises share a name.
+ *
+ * @param exercises - The parsed exercises.
+ * @throws BackupError naming the duplicate.
+ */
+function assertUniqueExerciseNames(exercises: Exercise[]): void {
+  const seen = new Set<string>()
+  for (const { name } of exercises) {
+    if (seen.has(name)) {
+      throw new BackupError(`Duplicate exercise name: "${name}"`)
+    }
+    seen.add(name)
+  }
+}
+
+/**
+ * Checks that routines and sets only refer to records in the backup.
+ * A workout's routineId may refer to a deleted routine, which is allowed.
+ *
+ * @param data - The parsed backup.
+ * @throws BackupError describing the first broken reference.
+ */
+function assertReferencesExist(data: BackupData): void {
+  const exerciseIds = new Set(data.exercises.map((exercise) => exercise.id))
+  const workoutIds = new Set(data.workouts.map((workout) => workout.id))
+  for (const routine of data.routines) {
+    const missing = routine.exerciseIds.find((id) => !exerciseIds.has(id))
+    if (missing !== undefined) {
+      throw new BackupError(
+        `Routine ${routine.id} refers to missing exercise ${missing}`,
+      )
+    }
+  }
+  for (const set of data.sets) {
+    if (!workoutIds.has(set.workoutId)) {
+      throw new BackupError(
+        `Set ${set.id} refers to missing workout ${set.workoutId}`,
+      )
+    }
+    if (!exerciseIds.has(set.exerciseId)) {
+      throw new BackupError(
+        `Set ${set.id} refers to missing exercise ${set.exerciseId}`,
+      )
+    }
+  }
+}
+
+/**
+ * Ensures a value is a plain object.
+ *
+ * @param value - The value to check.
+ * @param path - Where the value is, for error messages.
+ * @returns The value as a record.
+ */
+function asRecord(value: unknown, path: string): UnknownRecord {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new BackupError(`${path} must be an object`)
+  }
+  return value as UnknownRecord
+}
+
+/**
+ * Reads a list field from the backup root.
+ *
+ * @param root - The backup root.
+ * @param key - The field name.
+ * @returns The list.
+ */
+function readArray(root: UnknownRecord, key: string): unknown[] {
+  const value = root[key]
+  if (!Array.isArray(value)) {
+    throw new BackupError(`${key} must be a list`)
+  }
+  return value
+}
+
+/**
+ * Reads an id field: a positive integer.
+ *
+ * @param record - The record.
+ * @param key - The field name.
+ * @param path - Where the record is, for error messages.
+ * @returns The id.
+ */
+function readId(record: UnknownRecord, key: string, path: string): number {
+  const value = record[key]
+  if (!isPositiveInteger(value)) {
+    throw new BackupError(`${path}.${key} must be a positive whole number`)
+  }
+  return value
+}
+
+/**
+ * Reads a non-empty, trimmed name field.
+ *
+ * @param record - The record.
+ * @param path - Where the record is, for error messages.
+ * @returns The trimmed name.
+ */
+function readName(record: UnknownRecord, path: string): string {
+  const value = record.name
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new BackupError(`${path}.name must be a non-empty text`)
+  }
+  return value.trim()
+}
+
+/**
+ * Reads an ISO 8601 date field and normalizes it.
+ *
+ * @param record - The record.
+ * @param key - The field name.
+ * @param path - Where the record is, for error messages.
+ * @returns The date as an ISO string.
+ */
+function readDate(record: UnknownRecord, key: string, path: string): string {
+  const value = record[key]
+  const time = typeof value === 'string' ? Date.parse(value) : NaN
+  if (Number.isNaN(time)) {
+    throw new BackupError(`${path}.${key} must be a date`)
+  }
+  return new Date(time).toISOString()
+}
+
+/**
+ * Checks for a positive integer.
+ *
+ * @param value - The value to check.
+ * @returns True if value is an integer greater than zero.
+ */
+function isPositiveInteger(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) > 0
+}
