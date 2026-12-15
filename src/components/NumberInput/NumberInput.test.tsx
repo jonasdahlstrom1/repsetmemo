@@ -43,20 +43,30 @@ describe('NumberInput', () => {
   it('opens the decimal pad and shows kg for weight', () => {
     renderControlled({ label: 'Weight', kind: 'weight' })
 
-    expect(screen.getByLabelText('Weight')).toHaveAttribute(
+    expect(screen.getByLabelText('Weight (kg)')).toHaveAttribute(
       'inputmode',
       'decimal',
     )
     expect(screen.getByText('kg')).toBeInTheDocument()
   })
 
+  it('includes the kg unit in the accessible name for weight only', () => {
+    renderControlled({ label: 'Weight', kind: 'weight' })
+    renderControlled({ label: 'Reps', kind: 'reps' })
+
+    expect(
+      screen.getByRole('textbox', { name: 'Weight (kg)' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Reps' })).toBeInTheDocument()
+  })
+
   it('reports the raw text, including a decimal comma', async () => {
     const onChange = renderControlled({ label: 'Weight', kind: 'weight' })
 
-    await userEvent.type(screen.getByLabelText('Weight'), '62,5')
+    await userEvent.type(screen.getByLabelText('Weight (kg)'), '62,5')
 
     expect(onChange).toHaveBeenLastCalledWith('62,5')
-    expect(screen.getByLabelText('Weight')).toHaveValue('62,5')
+    expect(screen.getByLabelText('Weight (kg)')).toHaveValue('62,5')
   })
 
   it('shows an error and links it to the field', () => {

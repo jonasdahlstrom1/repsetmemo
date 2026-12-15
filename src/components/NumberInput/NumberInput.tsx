@@ -17,7 +17,8 @@ export interface NumberInputProps {
 
 /**
  * A labelled text field for reps or weight that opens the right keyboard
- * on phones. Parsing is left to the caller (see `utils/parseSetInput`).
+ * on phones. For weight, the accessible name includes the unit, e.g.
+ * "Weight (kg)". Parsing is left to the caller (see `utils/parseSetInput`).
  *
  * @param props - Label, kind, value, change handler and optional error.
  * @returns The labelled input.
@@ -35,6 +36,14 @@ export function NumberInput({
     <div className={styles.field}>
       <label htmlFor={id} className={styles.label}>
         {label}
+        {kind === 'weight' && (
+          // The visible "kg" is decorative, so the unit is part of the name.
+          // The space sits outside the span: whitespace inside it is trimmed.
+          <>
+            {' '}
+            <span className={styles.visuallyHidden}>(kg)</span>
+          </>
+        )}
       </label>
       <div className={styles.control}>
         <input

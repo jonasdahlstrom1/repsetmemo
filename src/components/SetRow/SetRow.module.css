@@ -28,3 +28,10 @@
   /* Line up with the inputs, below their labels */
   margin-top: calc(1.25rem + var(--space-1));
 }
+
+/* Spans the whole row, below the fields */
+.saveError {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  color: var(--color-danger);
+}
