@@ -19,9 +19,9 @@ The app is mainly used on a phone, in the gym, often with one hand and between s
 - `@testing-library/jest-dom` and `@testing-library/user-event`: DOM matchers and realistic user interaction in tests
 - `jsdom`: DOM environment for Vitest
 - `fake-indexeddb`: in-memory IndexedDB for testing Dexie code
-- ESLint (included in the Vite template), Prettier and `eslint-config-prettier`: linting and formatting
+- oxlint (included in the Vite template) and Prettier: linting and formatting
 
-Requires Node.js 22 LTS (Vite requires Node 20.19 or later).
+Requires Node.js 26 LTS or later (set in `engines` in `package.json`, and matches `@types/node`).
 
 This tech stack is used because it's fast and requires minimal setup. The locally stored database removes the need for a server and it works offline.
 
@@ -29,13 +29,14 @@ The app is not a PWA. Do not add a service worker or web app manifest.
 
 ## Commands
 
-Fill in when the project is scaffolded:
-
 - `npm run dev`: start the dev server
 - `npm run build`: type-check and build for production
-- `npm run test`: run Vitest
-- `npm run lint`: run ESLint
+- `npm run preview`: serve the production build locally
+- `npm run test`: run Vitest once
+- `npm run test:watch`: run Vitest in watch mode
+- `npm run lint`: run oxlint
 - `npm run format`: format with Prettier
+- `npm run format:check`: check formatting without writing
 
 ## Domain model
 
@@ -84,17 +85,20 @@ All data is stored locally in the browser, so it can be lost if the browser clea
 
 ## Project structure
 
-Planned layout (update it when the project is scaffolded):
+Folders marked "planned" are created when the first file needs them.
 
 ```
 src/
-  components/   Reusable UI components (Component.tsx + Component.module.css + Component.test.tsx)
-  pages/        Route-level pages
-  context/      React Context providers for global state
-  db/           Dexie database setup and data-access functions
-  hooks/        Custom React hooks
-  types/        Shared TypeScript types
-  utils/        Small pure helper functions
+  components/   (planned) Reusable UI components (Component.tsx + Component.module.css + Component.test.tsx)
+  pages/        (planned) Route-level pages
+  context/      (planned) React Context providers for global state
+  db/           (planned) Dexie database setup and data-access functions
+  hooks/        (planned) Custom React hooks
+  types/        (planned) Shared TypeScript types
+  utils/        (planned) Small pure helper functions
+  styles/       Global CSS (global.css: variables, reset, app shell)
+  test/         Vitest setup (setup.ts: jest-dom matchers, fake-indexeddb, cleanup)
   App.tsx       Routes
+  App.test.tsx  App tests
   main.tsx      Entry point
 ```
