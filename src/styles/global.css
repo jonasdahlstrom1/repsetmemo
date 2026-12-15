@@ -108,10 +108,19 @@ textarea {
   font-size: max(1rem, 16px);
 }
 
+/*
+ * Touch targets: at least 44×44 px. Checkboxes, radios and range sliders
+ * are left out, since stretching them distorts the control; wrap them in a
+ * label that is large enough instead.
+ */
 button,
-input,
+input:not([type='checkbox'], [type='radio'], [type='range']),
 select {
   min-height: var(--touch-target);
+}
+
+button {
+  min-width: var(--touch-target);
 }
 
 :focus-visible {
