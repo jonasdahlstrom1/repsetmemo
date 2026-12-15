@@ -35,4 +35,10 @@ describe('useWorkout', () => {
 
     await waitFor(() => expect(result.current).toBeNull())
   })
+
+  it('returns null for an invalid id such as NaN', async () => {
+    const { result } = renderHook(() => useWorkout(Number('abc')))
+
+    await waitFor(() => expect(result.current).toBeNull())
+  })
 })

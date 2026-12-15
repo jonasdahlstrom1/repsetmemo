@@ -36,6 +36,15 @@ describe('useRoutine', () => {
     await waitFor(() => expect(result.current).toBeNull())
   })
 
+  it.each([NaN, 0, 1.5])(
+    'returns null for the invalid id %s instead of loading forever',
+    async (id) => {
+      const { result } = renderHook(() => useRoutine(id))
+
+      await waitFor(() => expect(result.current).toBeNull())
+    },
+  )
+
   it('switches routine when the id changes', async () => {
     const push = await addRoutine('Push')
     const pull = await addRoutine('Pull')

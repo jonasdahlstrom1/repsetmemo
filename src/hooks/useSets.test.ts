@@ -21,6 +21,12 @@ describe('useWorkoutSets', () => {
     await deleteSet(setId)
     await waitFor(() => expect(result.current).toEqual([]))
   })
+
+  it('returns an empty list for an invalid id such as NaN', async () => {
+    const { result } = renderHook(() => useWorkoutSets(Number('abc')))
+
+    await waitFor(() => expect(result.current).toEqual([]))
+  })
 })
 
 describe('usePreviousSets', () => {
@@ -45,6 +51,12 @@ describe('usePreviousSets', () => {
     const current = await startWorkout()
 
     const { result } = renderHook(() => usePreviousSets(squat, current))
+
+    await waitFor(() => expect(result.current).toEqual([]))
+  })
+
+  it('returns an empty list for an invalid exercise id', async () => {
+    const { result } = renderHook(() => usePreviousSets(NaN, 1))
 
     await waitFor(() => expect(result.current).toEqual([]))
   })

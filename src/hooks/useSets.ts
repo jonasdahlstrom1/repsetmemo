@@ -1,17 +1,21 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { getPreviousSets, getSetsForWorkout } from '../db/sets'
 import type { WorkoutSet } from '../types/models'
+import { isRecordId } from '../utils/isRecordId'
 
 /**
  * The sets logged in a workout. Updates automatically when sets are
  * logged, changed or deleted.
  *
- * @param workoutId - The workout id.
- * @returns The sets in logging order within each exercise, or undefined
- *   while loading.
+ * @param workoutId - The workout id, e.g. parsed from the URL.
+ * @returns The sets in logging order within each exercise (empty if the
+ *   id is not a valid id), or undefined while loading.
  */
 export function useWorkoutSets(workoutId: number): WorkoutSet[] | undefined {
-  return useLiveQuery(() => getSetsForWorkout(workoutId), [workoutId])
+  return useLiveQuery(
+    async () => (isRecordId(workoutId) ? getSetsForWorkout(workoutId) : []),
+    [workoutId],
+  )
 }
 
 /**
@@ -20,15 +24,18 @@ export function useWorkoutSets(workoutId: number): WorkoutSet[] | undefined {
  *
  * @param exerciseId - The exercise id.
  * @param currentWorkoutId - The workout being logged, which is skipped.
- * @returns The previous sets (empty if there are none), or undefined
- *   while loading.
+ * @returns The previous sets (empty if there are none or the exercise id
+ *   is not a valid id), or undefined while loading.
  */
 export function usePreviousSets(
   exerciseId: number,
   currentWorkoutId: number,
 ): WorkoutSet[] | undefined {
   return useLiveQuery(
-    () => getPreviousSets(exerciseId, currentWorkoutId),
+    async () =>
+      isRecordId(exerciseId)
+        ? getPreviousSets(exerciseId, currentWorkoutId)
+        : [],
     [exerciseId, currentWorkoutId],
   )
 }
