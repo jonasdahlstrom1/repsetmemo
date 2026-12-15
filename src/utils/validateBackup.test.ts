@@ -128,6 +128,23 @@ describe('validateBackup', () => {
     expect(errorOf(backup)).toBe('Duplicate exercise name: "Squat"')
   })
 
+  it('rejects exercise names that only differ in case', () => {
+    const backup = validBackup()
+    backup.exercises[1].name = 'SQUAT'
+
+    expect(errorOf(backup)).toMatch(
+      /^Duplicate exercise name: "(Squat|SQUAT)"$/,
+    )
+  })
+
+  it('accepts exercise names that differ in accents', () => {
+    const backup = validBackup()
+    backup.exercises[0].name = 'Cafe squat'
+    backup.exercises[1].name = 'Café squat'
+
+    expect(validateBackup(backup).ok).toBe(true)
+  })
+
   it.each([
     [
       (backup: BackupData) => (backup.routines[0].exerciseIds = [1, 9]),

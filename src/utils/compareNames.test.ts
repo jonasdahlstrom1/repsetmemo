@@ -23,6 +23,10 @@ describe('isSameName', () => {
     expect(isSameName('Bench press', 'bench PRESS')).toBe(true)
   })
 
+  it('treats names that differ in accents as different', () => {
+    expect(isSameName('Café squat', 'Cafe squat')).toBe(false)
+  })
+
   it('tells different names apart', () => {
     expect(isSameName('Bench press', 'Incline bench press')).toBe(false)
   })

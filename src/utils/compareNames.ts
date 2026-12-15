@@ -1,9 +1,10 @@
 /**
- * Compares names the way people expect: case and accents are ignored and
- * numbers are compared by value, so "Squat 2" comes before "Squat 10".
+ * Compares names the way people expect: case is ignored and numbers are
+ * compared by value, so "Squat 2" comes before "Squat 10". Accents still
+ * count, so "Café squat" and "Cafe squat" are different names.
  */
 const collator = new Intl.Collator('en', {
-  sensitivity: 'base',
+  sensitivity: 'accent',
   numeric: true,
 })
 

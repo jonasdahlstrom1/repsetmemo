@@ -113,12 +113,13 @@ export function ExerciseItem({
   }
 
   /**
-   * Cancels renaming or deleting with the Escape key.
+   * Cancels renaming or deleting with the Escape key. Ignored while a save
+   * or delete is running, so its error is not hidden when it fails.
    *
    * @param event - The key event.
    */
   function handleEscape(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && !busy) {
       event.preventDefault()
       backToView()
     }

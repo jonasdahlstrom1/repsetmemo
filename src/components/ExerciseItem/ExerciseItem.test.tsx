@@ -100,6 +100,39 @@ describe('ExerciseItem', () => {
     expect(field).toHaveAttribute('aria-invalid', 'true')
   })
 
+  it('ignores Escape while a rename is saving and then shows its error', async () => {
+    const user = userEvent.setup()
+    await addExercise('Deadlift')
+    await renderItem('Squat')
+    let finishSave = () => {}
+    const blocked = new Promise<void>((resolve) => {
+      finishSave = resolve
+    })
+    // Holds the save open, so Escape arrives while it is running
+    const realTransaction = db.transaction.bind(db)
+    const spy = vi
+      .spyOn(db, 'transaction')
+      .mockImplementationOnce(((...args: unknown[]) =>
+        blocked.then(() =>
+          (realTransaction as (...a: unknown[]) => unknown)(...args),
+        )) as typeof db.transaction)
+
+    await user.click(screen.getByRole('button', { name: 'Rename Squat' }))
+    const field = screen.getByRole('textbox', { name: 'New name for Squat' })
+    await user.clear(field)
+    await user.type(field, 'deadlift{Enter}')
+    await user.keyboard('{Escape}')
+    finishSave()
+
+    await waitFor(() =>
+      expect(field).toHaveAccessibleDescription(
+        'An exercise named "Deadlift" already exists',
+      ),
+    )
+    expect(field).toBeInTheDocument()
+    spy.mockRestore()
+  })
+
   it('asks for confirmation before deleting, with focus on Cancel', async () => {
     const user = userEvent.setup()
     const { id } = await renderItem('Squat')
