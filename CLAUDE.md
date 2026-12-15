@@ -11,11 +11,17 @@ The app is mainly used on a phone, in the gym, often with one hand and between s
 - Vite (scaffolded with the React + TypeScript template)
 - React
 - TypeScript
-- React Router: routing between pages
+- React Router (`react-router` v7): routing between pages
 - CSS Modules: component-scoped styles (`*.module.css`)
-- Vitest + React Testing Library: unit and component tests
-- Dexie: local IndexedDB database
-- ESLint (included in the Vite template) and Prettier (to be added): linting and formatting
+- Dexie (`dexie` v4): local IndexedDB database
+- `dexie-react-hooks`: `useLiveQuery`, so the UI updates when data changes
+- Vitest + React Testing Library (`@testing-library/react`): unit and component tests
+- `@testing-library/jest-dom` and `@testing-library/user-event`: DOM matchers and realistic user interaction in tests
+- `jsdom`: DOM environment for Vitest
+- `fake-indexeddb`: in-memory IndexedDB for testing Dexie code
+- ESLint (included in the Vite template), Prettier and `eslint-config-prettier`: linting and formatting
+
+Requires Node.js 22 LTS (Vite requires Node 20.19 or later).
 
 This tech stack is used because it's fast and requires minimal setup. The locally stored database removes the need for a server and it works offline.
 
