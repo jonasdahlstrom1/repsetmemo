@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, Ref } from 'react'
 import styles from './Button.module.css'
 
 /** Visual style of a button. */
@@ -8,6 +8,8 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger'
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   /** Defaults to "primary". */
   variant?: ButtonVariant
+  /** Ref to the button, e.g. to move focus back to it. */
+  ref?: Ref<HTMLButtonElement>
 }
 
 /**

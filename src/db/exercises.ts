@@ -1,5 +1,6 @@
 import Dexie from 'dexie'
 import type { Exercise } from '../types/models'
+import { compareNames, isSameName } from '../utils/compareNames'
 import { normalizeName } from '../utils/normalizeName'
 import { db } from './database'
 
@@ -8,12 +9,16 @@ import { db } from './database'
  *
  * @param name - The exercise name; surrounding whitespace is trimmed.
  * @returns The id of the new exercise.
- * @throws Error if the name is empty or already used by another exercise.
+ * @throws Error if the name is empty or another exercise already has the
+ *   same name, ignoring case.
  */
 export async function addExercise(name: string): Promise<number> {
   const normalized = normalizeName(name)
   try {
-    return await db.exercises.add({ name: normalized })
+    return await db.transaction('rw', db.exercises, async () => {
+      await assertNameAvailable(normalized)
+      return db.exercises.add({ name: normalized })
+    })
   } catch (error) {
     throw toDuplicateNameError(error, normalized)
   }
@@ -22,25 +27,30 @@ export async function addExercise(name: string): Promise<number> {
 /**
  * Lists all exercises.
  *
- * @returns The exercises sorted by name.
+ * @returns The exercises sorted alphabetically, ignoring case.
  */
-export function getExercises(): Promise<Exercise[]> {
-  return db.exercises.orderBy('name').toArray()
+export async function getExercises(): Promise<Exercise[]> {
+  const exercises = await db.exercises.toArray()
+  return exercises.sort((a, b) => compareNames(a.name, b.name))
 }
 
 /**
- * Renames an exercise.
+ * Renames an exercise. Changing only the case of its own name is allowed.
  *
  * @param id - The exercise id.
  * @param name - The new name; surrounding whitespace is trimmed.
  * @returns A promise that resolves when the exercise is renamed.
- * @throws Error if the name is empty, already used or the exercise does not exist.
+ * @throws Error if the name is empty, another exercise already has the
+ *   same name (ignoring case), or the exercise does not exist.
  */
 export async function renameExercise(id: number, name: string): Promise<void> {
   const normalized = normalizeName(name)
   let updated: number
   try {
-    updated = await db.exercises.update(id, { name: normalized })
+    updated = await db.transaction('rw', db.exercises, async () => {
+      await assertNameAvailable(normalized, id)
+      return db.exercises.update(id, { name: normalized })
+    })
   } catch (error) {
     throw toDuplicateNameError(error, normalized)
   }
@@ -70,6 +80,29 @@ export function deleteExercise(id: number): Promise<void> {
     })
     await db.exercises.delete(id)
   })
+}
+
+/**
+ * Throws if another exercise already has the name, ignoring case. Call it
+ * inside a transaction on `db.exercises`, so no other write can add the
+ * same name between the check and the write.
+ *
+ * @param name - The normalized name to check.
+ * @param exceptId - An exercise to ignore, e.g. the one being renamed.
+ * @returns A promise that resolves when the name is free.
+ * @throws Error naming the existing exercise.
+ */
+async function assertNameAvailable(
+  name: string,
+  exceptId?: number,
+): Promise<void> {
+  const existing = await db.exercises
+    .filter((exercise) => exercise.id !== exceptId)
+    .and((exercise) => isSameName(exercise.name, name))
+    .first()
+  if (existing) {
+    throw new Error(`An exercise named "${existing.name}" already exists`)
+  }
 }
 
 /**

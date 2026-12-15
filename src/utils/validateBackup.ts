@@ -1,4 +1,5 @@
 import type { Exercise, Routine, Workout, WorkoutSet } from '../types/models'
+import { compareNames, isSameName } from './compareNames'
 import { isValidReps, isValidWeightKg } from './setValues'
 
 /** Identifies a RepSetMemo backup file. */
@@ -185,18 +186,19 @@ function assertUniqueIds(data: BackupData): void {
 }
 
 /**
- * Checks that no two exercises share a name.
+ * Checks that no two exercises share a name, ignoring case, the same rule
+ * the app uses when adding and renaming exercises.
  *
  * @param exercises - The parsed exercises.
  * @throws BackupError naming the duplicate.
  */
 function assertUniqueExerciseNames(exercises: Exercise[]): void {
-  const seen = new Set<string>()
-  for (const { name } of exercises) {
-    if (seen.has(name)) {
-      throw new BackupError(`Duplicate exercise name: "${name}"`)
+  // Sorted, names that count as the same end up next to each other
+  const names = exercises.map(({ name }) => name).sort(compareNames)
+  for (let i = 1; i < names.length; i++) {
+    if (isSameName(names[i - 1], names[i])) {
+      throw new BackupError(`Duplicate exercise name: "${names[i]}"`)
     }
-    seen.add(name)
   }
 }
 

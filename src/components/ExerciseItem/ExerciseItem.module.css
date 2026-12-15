@@ -1,0 +1,37 @@
+.item {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  /* Long names wrap instead of pushing the buttons off screen */
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.renameForm {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.error {
+  margin-top: var(--space-1);
+  font-size: 0.875rem;
+  color: var(--color-danger);
+}

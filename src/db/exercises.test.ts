@@ -28,6 +28,25 @@ describe('exercises', () => {
     )
   })
 
+  it('rejects names that only differ in case, naming the existing one', async () => {
+    await addExercise('Bench press')
+
+    await expect(addExercise('bench PRESS')).rejects.toThrow(
+      'An exercise named "Bench press" already exists',
+    )
+    expect(await db.exercises.count()).toBe(1)
+  })
+
+  it('lists exercises alphabetically regardless of case', async () => {
+    await addExercise('Squat')
+    await addExercise('bench press')
+    await addExercise('Deadlift')
+
+    const names = (await getExercises()).map((exercise) => exercise.name)
+
+    expect(names).toEqual(['bench press', 'Deadlift', 'Squat'])
+  })
+
   it('rejects empty names', async () => {
     await expect(addExercise('  ')).rejects.toThrow('Name must not be empty')
   })
@@ -45,6 +64,24 @@ describe('exercises', () => {
     const id = await addExercise('Deadlift')
 
     await expect(renameExercise(id, 'Squat')).rejects.toThrow('already exists')
+  })
+
+  it('rejects renaming to a name that only differs in case', async () => {
+    await addExercise('Squat')
+    const id = await addExercise('Deadlift')
+
+    await expect(renameExercise(id, 'SQUAT')).rejects.toThrow(
+      'An exercise named "Squat" already exists',
+    )
+    expect((await db.exercises.get(id))?.name).toBe('Deadlift')
+  })
+
+  it('allows changing only the case of its own name', async () => {
+    const id = await addExercise('bench press')
+
+    await renameExercise(id, 'Bench press')
+
+    expect((await db.exercises.get(id))?.name).toBe('Bench press')
   })
 
   it('rejects renaming an exercise that does not exist', async () => {

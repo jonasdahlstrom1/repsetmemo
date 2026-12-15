@@ -41,7 +41,7 @@ export function NumberInput({
           // The space sits outside the span: whitespace inside it is trimmed.
           <>
             {' '}
-            <span className={styles.visuallyHidden}>(kg)</span>
+            <span className="visually-hidden">(kg)</span>
           </>
         )}
       </label>
