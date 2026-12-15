@@ -1,5 +1,6 @@
 import type { Routine } from '../types/models'
 import { normalizeName } from '../utils/normalizeName'
+import { assertExercisesExist } from './assertExists'
 import { db } from './database'
 
 /**
@@ -8,13 +9,17 @@ import { db } from './database'
  * @param name - The routine name; surrounding whitespace is trimmed.
  * @param exerciseIds - Exercise ids in the order they are performed.
  * @returns The id of the new routine.
- * @throws Error if the name is empty.
+ * @throws Error if the name is empty or an exercise does not exist.
  */
-export function addRoutine(
+export async function addRoutine(
   name: string,
   exerciseIds: number[] = [],
 ): Promise<number> {
-  return db.routines.add({ name: normalizeName(name), exerciseIds })
+  const normalized = normalizeName(name)
+  return await db.transaction('rw', db.routines, db.exercises, async () => {
+    await assertExercisesExist(exerciseIds)
+    return db.routines.add({ name: normalized, exerciseIds })
+  })
 }
 
 /**
@@ -55,13 +60,16 @@ export async function renameRoutine(id: number, name: string): Promise<void> {
  * @param id - The routine id.
  * @param exerciseIds - Exercise ids in the order they are performed.
  * @returns A promise that resolves when the routine is updated.
- * @throws Error if the routine does not exist.
+ * @throws Error if the routine or an exercise does not exist.
  */
 export async function setRoutineExercises(
   id: number,
   exerciseIds: number[],
 ): Promise<void> {
-  await updateRoutine(id, { exerciseIds })
+  await db.transaction('rw', db.routines, db.exercises, async () => {
+    await assertExercisesExist(exerciseIds)
+    await updateRoutine(id, { exerciseIds })
+  })
 }
 
 /**

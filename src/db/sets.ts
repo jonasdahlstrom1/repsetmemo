@@ -1,5 +1,6 @@
 import type { WorkoutSet } from '../types/models'
 import { isValidReps, isValidWeightKg } from '../utils/setValues'
+import { assertExercisesExist, assertWorkoutExists } from './assertExists'
 import { db } from './database'
 
 /**
@@ -11,7 +12,8 @@ import { db } from './database'
  * @param reps - Number of repetitions, a positive integer.
  * @param weightKg - Weight in kilograms, zero or more.
  * @returns The id of the new set.
- * @throws Error if reps or weight is invalid.
+ * @throws Error if reps or weight is invalid, or the workout or exercise
+ *   does not exist.
  */
 export async function addSet(
   workoutId: number,
@@ -20,13 +22,38 @@ export async function addSet(
   weightKg: number,
 ): Promise<number> {
   assertValidSetValues(reps, weightKg)
-  return await db.transaction('rw', db.sets, async () => {
-    const order = await db.sets
-      .where('[exerciseId+workoutId]')
-      .equals([exerciseId, workoutId])
-      .count()
-    return db.sets.add({ workoutId, exerciseId, reps, weightKg, order })
-  })
+  return await db.transaction(
+    'rw',
+    db.sets,
+    db.workouts,
+    db.exercises,
+    async () => {
+      await assertWorkoutExists(workoutId)
+      await assertExercisesExist([exerciseId])
+      const order = await nextSetOrder(workoutId, exerciseId)
+      return db.sets.add({ workoutId, exerciseId, reps, weightKg, order })
+    },
+  )
+}
+
+/**
+ * Works out the position for a new set of an exercise in a workout. Uses
+ * the highest existing position, not the number of sets, so positions stay
+ * unique after a set has been deleted.
+ *
+ * @param workoutId - The workout id.
+ * @param exerciseId - The exercise id.
+ * @returns One more than the highest position, or 0 for the first set.
+ */
+async function nextSetOrder(
+  workoutId: number,
+  exerciseId: number,
+): Promise<number> {
+  const sets = await db.sets
+    .where('[exerciseId+workoutId]')
+    .equals([exerciseId, workoutId])
+    .toArray()
+  return sets.reduce((next, set) => Math.max(next, set.order + 1), 0)
 }
 
 /**

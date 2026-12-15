@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { resetDatabase } from '../test/resetDatabase'
 import { db } from './database'
+import { addExercise } from './exercises'
 import {
   addSet,
   deleteSet,
@@ -10,11 +11,15 @@ import {
 } from './sets'
 import { startWorkout } from './workouts'
 
-const SQUAT = 1
-const BENCH = 2
+let SQUAT = 0
+let BENCH = 0
 
 describe('sets', () => {
-  beforeEach(resetDatabase)
+  beforeEach(async () => {
+    await resetDatabase()
+    SQUAT = await addExercise('Squat')
+    BENCH = await addExercise('Bench press')
+  })
 
   it('orders sets per exercise within a workout', async () => {
     const workoutId = await startWorkout()
@@ -70,6 +75,35 @@ describe('sets', () => {
     await expect(updateSet(999, 5, 100)).rejects.toThrow(
       'Set 999 does not exist',
     )
+  })
+
+  it('keeps positions unique after a set is deleted', async () => {
+    const workoutId = await startWorkout()
+    const first = await addSet(workoutId, SQUAT, 5, 100)
+    await addSet(workoutId, SQUAT, 5, 100)
+    await addSet(workoutId, SQUAT, 5, 100)
+
+    await deleteSet(first)
+    await addSet(workoutId, SQUAT, 4, 100)
+
+    const sets = await getSetsForWorkout(workoutId)
+    expect(sets.map((set) => [set.order, set.reps])).toEqual([
+      [1, 5],
+      [2, 5],
+      [3, 4],
+    ])
+  })
+
+  it('rejects sets for a workout or exercise that does not exist', async () => {
+    const workoutId = await startWorkout()
+
+    await expect(addSet(999, SQUAT, 5, 100)).rejects.toThrow(
+      'Workout 999 does not exist',
+    )
+    await expect(addSet(workoutId, 999, 5, 100)).rejects.toThrow(
+      'Exercise 999 does not exist',
+    )
+    expect(await db.sets.count()).toBe(0)
   })
 
   it('deletes a set', async () => {

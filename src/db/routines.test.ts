@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { resetDatabase } from '../test/resetDatabase'
+import { db } from './database'
+import { addExercise } from './exercises'
 import {
   addRoutine,
   deleteRoutine,
@@ -10,11 +12,20 @@ import {
 } from './routines'
 
 describe('routines', () => {
-  beforeEach(resetDatabase)
+  let squat = 0
+  let bench = 0
+  let press = 0
+
+  beforeEach(async () => {
+    await resetDatabase()
+    squat = await addExercise('Squat')
+    bench = await addExercise('Bench press')
+    press = await addExercise('Overhead press')
+  })
 
   it('adds routines and lists them by name', async () => {
     await addRoutine('Upper body')
-    await addRoutine(' Lower body ', [3, 1])
+    await addRoutine(' Lower body ', [press, squat])
 
     const routines = await getRoutines()
 
@@ -22,7 +33,7 @@ describe('routines', () => {
       'Lower body',
       'Upper body',
     ])
-    expect(routines[0].exerciseIds).toEqual([3, 1])
+    expect(routines[0].exerciseIds).toEqual([press, squat])
     expect(routines[1].exerciseIds).toEqual([])
   })
 
@@ -42,11 +53,11 @@ describe('routines', () => {
   })
 
   it('replaces the exercises in the given order', async () => {
-    const id = await addRoutine('Push', [1, 2])
+    const id = await addRoutine('Push', [squat, bench])
 
-    await setRoutineExercises(id, [2, 1, 3])
+    await setRoutineExercises(id, [bench, squat, press])
 
-    expect((await getRoutine(id))?.exerciseIds).toEqual([2, 1, 3])
+    expect((await getRoutine(id))?.exerciseIds).toEqual([bench, squat, press])
   })
 
   it('rejects updates to a routine that does not exist', async () => {
@@ -56,6 +67,19 @@ describe('routines', () => {
     await expect(setRoutineExercises(999, [])).rejects.toThrow(
       'Routine 999 does not exist',
     )
+  })
+
+  it('rejects exercises that do not exist and changes nothing', async () => {
+    await expect(addRoutine('Push', [squat, 999])).rejects.toThrow(
+      'Exercise 999 does not exist',
+    )
+    expect(await db.routines.count()).toBe(0)
+
+    const id = await addRoutine('Legs', [squat])
+    await expect(setRoutineExercises(id, [squat, 999])).rejects.toThrow(
+      'Exercise 999 does not exist',
+    )
+    expect((await getRoutine(id))?.exerciseIds).toEqual([squat])
   })
 
   it('deletes a routine', async () => {

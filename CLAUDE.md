@@ -92,7 +92,7 @@ src/
   components/   (planned) Reusable UI components (Component.tsx + Component.module.css + Component.test.tsx)
   pages/        (planned) Route-level pages
   context/      (planned) React Context providers for global state
-  db/           Dexie database setup (database.ts: schema and the `db` instance) and one data-access file per table (exercises.ts, routines.ts, workouts.ts, sets.ts), backup.ts (export/import) and persist.ts (persistent storage)
+  db/           Dexie database setup (database.ts: schema and the `db` instance) and one data-access file per table (exercises.ts, routines.ts, workouts.ts, sets.ts), backup.ts (export/import), persist.ts (persistent storage) and assertExists.ts (reference checks used inside transactions)
   hooks/        (planned) Custom React hooks
   types/        Shared TypeScript types (models.ts: Exercise, Routine, Workout, WorkoutSet)
   utils/        Small pure helper functions (normalizeName.ts, setValues.ts, validateBackup.ts)
