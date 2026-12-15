@@ -128,12 +128,15 @@ button {
   outline-offset: 2px;
 }
 
-/* App shell */
+/*
+ * App shell. The bottom safe-area inset is handled by the bottom
+ * navigation, so its background reaches the screen edge.
+ */
 #root {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
 }
 
 main {
