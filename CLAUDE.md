@@ -19,7 +19,7 @@ The app is mainly used on a phone, in the gym, often with one hand and between s
 - `@testing-library/jest-dom` and `@testing-library/user-event`: DOM matchers and realistic user interaction in tests
 - `jsdom`: DOM environment for Vitest
 - `fake-indexeddb`: in-memory IndexedDB for testing Dexie code
-- ESLint (included in the Vite template), Prettier and `eslint-config-prettier`: linting and formatting
+- oxlint (included in the Vite template) and Prettier: linting and formatting
 
 Requires Node.js 22 LTS (Vite requires Node 20.19 or later).
 
@@ -34,7 +34,7 @@ Fill in when the project is scaffolded:
 - `npm run dev`: start the dev server
 - `npm run build`: type-check and build for production
 - `npm run test`: run Vitest
-- `npm run lint`: run ESLint
+- `npm run lint`: run oxlint
 - `npm run format`: format with Prettier
 
 ## Domain model
