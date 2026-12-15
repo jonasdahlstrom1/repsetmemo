@@ -94,7 +94,7 @@ src/
   context/      (planned) React Context providers for global state
   db/           (planned) Dexie database setup and data-access functions
   hooks/        (planned) Custom React hooks
-  types/        (planned) Shared TypeScript types
+  types/        Shared TypeScript types (models.ts: Exercise, Routine, Workout, WorkoutSet)
   utils/        (planned) Small pure helper functions
   styles/       Global CSS (global.css: variables, reset, app shell)
   test/         Vitest setup (setup.ts: jest-dom matchers, fake-indexeddb, cleanup)
