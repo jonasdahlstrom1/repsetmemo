@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 /**
  * Shown for URLs that match no route.
@@ -6,6 +7,7 @@ import { Link } from 'react-router'
  * @returns The not-found page with a link home.
  */
 export function NotFoundPage() {
+  usePageTitle('Page not found')
   return (
     <>
       <h1>Page not found</h1>

@@ -90,12 +90,12 @@ Folders marked "planned" are created when the first file needs them.
 ```
 src/
   components/   Reusable UI components, one folder each (Component.tsx + Component.module.css + Component.test.tsx), e.g. Layout/, BottomNav/, Button/, NumberInput/, SetRow/
-  pages/        Route-level pages (<Name>Page.tsx), wired up in routes.tsx
+  pages/        Route-level pages (<Name>Page.tsx), wired up in routes.tsx; each sets its tab title with usePageTitle
   context/      (planned) React Context providers for global state
   db/           Dexie database setup (database.ts: schema and the `db` instance) and one data-access file per table (exercises.ts, routines.ts, workouts.ts, sets.ts), backup.ts (export/import), persist.ts (persistent storage) and assertExists.ts (reference checks used inside transactions)
-  hooks/        Live-query hooks over the db functions (useExercises.ts, useRoutines.ts, useWorkouts.ts, useSets.ts): undefined while loading, null for a missing record
+  hooks/        Live-query hooks over the db functions (useExercises.ts, useRoutines.ts, useWorkouts.ts, useSets.ts): undefined while loading, null for a missing record or an invalid id; page hooks usePageTitle.ts (tab title) and useFocusOnNavigate.ts (focus the new page heading)
   types/        Shared TypeScript types (models.ts: Exercise, Routine, Workout, WorkoutSet)
-  utils/        Small pure helper functions (normalizeName.ts, setValues.ts, parseSetInput.ts, validateBackup.ts)
+  utils/        Small pure helper functions (normalizeName.ts, setValues.ts, parseSetInput.ts, isRecordId.ts, validateBackup.ts)
   styles/       Global CSS (global.css: variables, reset, app shell)
   test/         Vitest setup (setup.ts: jest-dom matchers, fake-indexeddb, cleanup) and helpers (resetDatabase.ts)
   routes.tsx    Route table: every page inside the shared Layout

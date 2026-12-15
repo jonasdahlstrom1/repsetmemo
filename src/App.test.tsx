@@ -25,19 +25,38 @@ describe('App', () => {
   })
 
   it.each([
-    ['/routines', 'Routines'],
-    ['/routines/1', 'Edit routine'],
-    ['/exercises', 'Exercises'],
-    ['/workouts/1', 'Workout'],
-    ['/history', 'History'],
-    ['/settings', 'Settings'],
-    ['/no-such-page', 'Page not found'],
-  ])('renders %s', (path, heading) => {
+    ['/', 'RepSetMemo', 'RepSetMemo'],
+    ['/routines', 'Routines', 'Routines – RepSetMemo'],
+    ['/routines/1', 'Edit routine', 'Edit routine – RepSetMemo'],
+    ['/exercises', 'Exercises', 'Exercises – RepSetMemo'],
+    ['/workouts/1', 'Workout', 'Workout – RepSetMemo'],
+    ['/history', 'History', 'History – RepSetMemo'],
+    ['/settings', 'Settings', 'Settings – RepSetMemo'],
+    ['/no-such-page', 'Page not found', 'Page not found – RepSetMemo'],
+  ])('renders %s with its heading and tab title', (path, heading, title) => {
     renderAt(path)
 
     expect(
       screen.getByRole('heading', { level: 1, name: heading }),
     ).toBeInTheDocument()
+    expect(document.title).toBe(title)
+  })
+
+  it('leaves focus alone on the first page load', () => {
+    renderAt('/history')
+
+    expect(document.body).toHaveFocus()
+  })
+
+  it('moves focus to the new page heading after navigating', async () => {
+    const user = userEvent.setup()
+    renderAt('/')
+
+    await user.click(screen.getByRole('link', { name: 'Settings' }))
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Settings' }),
+    ).toHaveFocus()
   })
 
   it('shows the bottom navigation on every page', () => {
