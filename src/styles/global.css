@@ -157,6 +157,11 @@ button {
   padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
 }
 
+/* Focused content scrolls clear of the sticky bottom navigation */
+html {
+  scroll-padding-bottom: var(--bottom-nav-height);
+}
+
 /*
  * A column, so a page can fill the height and push its primary action
  * to the bottom (e.g. with margin-top: auto).

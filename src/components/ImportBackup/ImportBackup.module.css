@@ -10,27 +10,31 @@
   gap: var(--space-1);
 }
 
-.label {
-  font-weight: 500;
-}
-
-/* The native file button, made as easy to hit as the other controls */
-.input {
+/* The label looks like a secondary button and opens the file picker */
+.choose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
   min-height: var(--touch-target);
-  max-width: 100%;
-}
-
-.input::file-selector-button {
-  min-height: var(--touch-target);
-  margin-right: var(--space-2);
   padding: var(--space-2) var(--space-4);
   border: 2px solid var(--color-border);
   border-radius: var(--radius);
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* The hidden input has focus, so the label shows it */
+.input:focus-visible + .choose {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.fileName {
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
 }
 
 .confirm {

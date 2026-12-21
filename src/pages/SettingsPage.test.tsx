@@ -46,6 +46,9 @@ describe('SettingsPage', () => {
     expect(
       screen.getByRole('button', { name: 'Export data' }),
     ).toBeInTheDocument()
-    expect(screen.getByLabelText('Backup file')).toHaveAttribute('type', 'file')
+    expect(screen.getByLabelText('Choose backup file')).toHaveAttribute(
+      'type',
+      'file',
+    )
   })
 })

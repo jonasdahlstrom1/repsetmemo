@@ -32,8 +32,9 @@ describe('ImportBackup', () => {
     await addExercise('Squat')
     render(<ImportBackup />)
 
-    await user.upload(screen.getByLabelText('Backup file'), backupFile())
+    await user.upload(screen.getByLabelText('Choose backup file'), backupFile())
 
+    expect(screen.getByText('backup.json')).toBeInTheDocument()
     expect(
       await screen.findByText(
         /This backup from Mon 21 Dec, 14:05 has 1 exercise, 0 routines, 0 workouts and 0 sets\./,
@@ -62,11 +63,11 @@ describe('ImportBackup', () => {
     await addExercise('Squat')
     render(<ImportBackup />)
 
-    await user.upload(screen.getByLabelText('Backup file'), backupFile())
+    await user.upload(screen.getByLabelText('Choose backup file'), backupFile())
     await user.click(await screen.findByRole('button', { name: 'Cancel' }))
 
     await waitFor(() =>
-      expect(screen.getByLabelText('Backup file')).toHaveFocus(),
+      expect(screen.getByLabelText('Choose backup file')).toHaveFocus(),
     )
     expect((await exportAll()).exercises.map((e) => e.name)).toEqual(['Squat'])
   })
@@ -76,16 +77,16 @@ describe('ImportBackup', () => {
     render(<ImportBackup />)
 
     await user.upload(
-      screen.getByLabelText('Backup file'),
+      screen.getByLabelText('Choose backup file'),
       new File(['{"app":"other"}'], 'other.json'),
     )
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Not a RepSetMemo backup',
     )
-    expect(screen.getByLabelText('Backup file')).toHaveAccessibleDescription(
-      'Not a RepSetMemo backup',
-    )
+    expect(
+      screen.getByLabelText('Choose backup file'),
+    ).toHaveAccessibleDescription('Not a RepSetMemo backup')
     expect(
       screen.queryByRole('button', { name: 'Replace all data' }),
     ).not.toBeInTheDocument()

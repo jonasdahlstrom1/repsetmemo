@@ -21,17 +21,28 @@ export function ImportBackup() {
   const inputRef = useRef<HTMLInputElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
   const [backup, setBackup] = useState<BackupData>()
+  const [fileName, setFileName] = useState<string>()
   const [error, setError] = useState<string>()
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   // A new key clears the chosen file from the field
   const [inputKey, setInputKey] = useState(0)
 
+  const focusInput = useRef(false)
+
   useEffect(() => {
     if (backup) {
       cancelRef.current?.focus()
     }
   }, [backup])
+
+  // The field is new after a key change, so focus it once it is rendered
+  useEffect(() => {
+    if (focusInput.current) {
+      focusInput.current = false
+      inputRef.current?.focus()
+    }
+  }, [inputKey])
 
   /**
    * Reads and validates the chosen file.
@@ -42,6 +53,7 @@ export function ImportBackup() {
     event: ChangeEvent<HTMLInputElement>,
   ): Promise<void> {
     const file = event.target.files?.[0]
+    setFileName(file?.name)
     setBackup(undefined)
     setError(undefined)
     setMessage('')
@@ -59,9 +71,9 @@ export function ImportBackup() {
   /** Closes the confirmation, clears the file and returns focus to the field. */
   function cancel(): void {
     setBackup(undefined)
+    setFileName(undefined)
+    focusInput.current = true
     setInputKey((key) => key + 1)
-    // The field is new after the key change, so focus it after rendering
-    setTimeout(() => inputRef.current?.focus(), 0)
   }
 
   /** Replaces all data with the backup, or shows why it failed. */
@@ -85,20 +97,25 @@ export function ImportBackup() {
   return (
     <div className={styles.import}>
       <div className={styles.field}>
-        <label htmlFor={inputId} className={styles.label}>
-          Backup file
-        </label>
+        {/*
+          The native file button is hidden: its text follows the browser's
+          language, while the app is in English. The label is the button.
+        */}
         <input
           key={inputKey}
           ref={inputRef}
           id={inputId}
           type="file"
           accept="application/json,.json"
-          className={styles.input}
+          className={`visually-hidden ${styles.input}`}
           onChange={handleChoose}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
         />
+        <label htmlFor={inputId} className={styles.choose}>
+          Choose backup file
+        </label>
+        <p className={styles.fileName}>{fileName ?? 'No file chosen'}</p>
         {error && (
           <p id={errorId} role="alert" className={styles.error}>
             {error}
