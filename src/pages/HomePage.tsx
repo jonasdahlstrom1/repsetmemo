@@ -1,15 +1,22 @@
 import { useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button } from '../components/Button/Button'
+import { WorkoutList } from '../components/WorkoutList/WorkoutList'
 import { useRoutines } from '../hooks/useRoutines'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { useWorkoutSetCounts } from '../hooks/useSets'
+import { useWorkouts } from '../hooks/useWorkouts'
 import { startWorkout } from '../db/workouts'
 import { errorMessage } from '../utils/errorMessage'
 import styles from './HomePage.module.css'
 
+/** How many of the latest workouts the home page shows. */
+const RECENT_COUNT = 3
+
 /**
- * Start page: starts a workout from a routine or an empty one, and opens
- * it for logging. The start buttons sit at the bottom, within thumb reach.
+ * Start page: the latest workouts, and buttons to start a workout from a
+ * routine or an empty one, which open it for logging. The start buttons
+ * sit at the bottom, within thumb reach.
  *
  * @returns The home page.
  */
@@ -17,7 +24,10 @@ export function HomePage() {
   usePageTitle()
   const routines = useRoutines()
   const navigate = useNavigate()
+  const workouts = useWorkouts()
+  const counts = useWorkoutSetCounts()
   const headingId = useId()
+  const recentHeadingId = useId()
   // Set synchronously, so a double tap cannot start two workouts
   const starting = useRef(false)
   const [busy, setBusy] = useState(false)
@@ -47,6 +57,20 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <h1>RepSetMemo</h1>
+      {workouts && workouts.length > 0 && routines && counts && (
+        <section aria-labelledby={recentHeadingId} className={styles.recent}>
+          <h2 id={recentHeadingId}>Recent workouts</h2>
+          <WorkoutList
+            label="Recent workouts"
+            workouts={workouts.slice(0, RECENT_COUNT)}
+            routines={routines}
+            counts={counts}
+          />
+          <Link to="/history" className={styles.allLink}>
+            See all workouts
+          </Link>
+        </section>
+      )}
       <section aria-labelledby={headingId} className={styles.start}>
         <h2 id={headingId}>Start a workout</h2>
         {routines === undefined ? (

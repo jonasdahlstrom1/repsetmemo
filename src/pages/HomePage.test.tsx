@@ -1,9 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { addRoutine } from '../db/routines'
-import { getWorkouts } from '../db/workouts'
+import { getWorkouts, startWorkout } from '../db/workouts'
 import { routes } from '../routes'
 import { resetDatabase } from '../test/resetDatabase'
 
@@ -59,5 +59,22 @@ describe('HomePage', () => {
     const workouts = await getWorkouts()
     expect(workouts).toHaveLength(1)
     expect(workouts[0].routineId).toBeUndefined()
+  })
+})
+
+describe('HomePage recent workouts', () => {
+  beforeEach(resetDatabase)
+
+  it('shows the three latest workouts and links to History', async () => {
+    for (const day of [1, 2, 3, 4]) {
+      await startWorkout(undefined, new Date(2026, 11, day))
+    }
+    renderHome()
+
+    const list = await screen.findByRole('list', { name: 'Recent workouts' })
+    expect(within(list).getAllByRole('link')).toHaveLength(3)
+    expect(
+      screen.getByRole('link', { name: 'See all workouts' }),
+    ).toHaveAttribute('href', '/history')
   })
 })
