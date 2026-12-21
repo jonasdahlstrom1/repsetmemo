@@ -156,3 +156,34 @@ function assertValidSetValues(reps: number, weightKg: number): void {
     throw new Error('Weight must be zero or more kg')
   }
 }
+
+/** How much was logged in one workout. */
+export interface WorkoutSetCount {
+  /** Exercises with at least one logged set. */
+  exerciseCount: number
+  setCount: number
+}
+
+/**
+ * Counts the logged sets and exercises of every workout, reading all sets
+ * once instead of once per workout.
+ *
+ * @returns The counts by workout id; workouts without sets are missing.
+ */
+export async function getWorkoutSetCounts(): Promise<
+  Map<number, WorkoutSetCount>
+> {
+  const exercisesByWorkout = new Map<number, Set<number>>()
+  const counts = new Map<number, WorkoutSetCount>()
+  await db.sets.each((set) => {
+    const exercises = exercisesByWorkout.get(set.workoutId) ?? new Set()
+    exercises.add(set.exerciseId)
+    exercisesByWorkout.set(set.workoutId, exercises)
+    const count = counts.get(set.workoutId)
+    counts.set(set.workoutId, {
+      exerciseCount: exercises.size,
+      setCount: (count?.setCount ?? 0) + 1,
+    })
+  })
+  return counts
+}

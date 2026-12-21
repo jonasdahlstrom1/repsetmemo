@@ -1,5 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { getPreviousSets, getSetsForWorkout } from '../db/sets'
+import {
+  getPreviousSets,
+  getSetsForWorkout,
+  getWorkoutSetCounts,
+  type WorkoutSetCount,
+} from '../db/sets'
 import type { WorkoutSet } from '../types/models'
 import { isRecordId } from '../utils/isRecordId'
 
@@ -38,4 +43,14 @@ export function usePreviousSets(
         : [],
     [exerciseId, currentWorkoutId],
   )
+}
+
+/**
+ * Live counts of logged sets and exercises for every workout.
+ *
+ * @returns The counts by workout id, or undefined while loading.
+ */
+export function useWorkoutSetCounts():
+  Map<number, WorkoutSetCount> | undefined {
+  return useLiveQuery(getWorkoutSetCounts)
 }

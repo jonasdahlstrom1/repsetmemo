@@ -12,6 +12,7 @@ import { useWorkout } from '../hooks/useWorkouts'
 import type { Exercise, Routine, Workout, WorkoutSet } from '../types/models'
 import { formatWorkoutDate } from '../utils/formatWorkoutDate'
 import { workoutExerciseIds } from '../utils/workoutExerciseIds'
+import { workoutTitle } from '../utils/workoutSummary'
 import styles from './WorkoutPage.module.css'
 
 /**
@@ -104,9 +105,7 @@ function WorkoutLog({
   const available = exercises.filter(
     (exercise) => !exerciseIds.includes(exercise.id),
   )
-  const title =
-    routine?.name ??
-    (workout.routineId === undefined ? 'Empty workout' : 'Deleted routine')
+  const title = workoutTitle(workout, routine)
 
   /**
    * Adds an exercise to the workout.
