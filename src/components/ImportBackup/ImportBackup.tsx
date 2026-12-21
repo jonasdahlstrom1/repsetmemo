@@ -1,0 +1,135 @@
+import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
+import { importAll } from '../../db/backup'
+import { errorMessage } from '../../utils/errorMessage'
+import { formatBackupSummary } from '../../utils/formatBackupSummary'
+import { formatWorkoutDate } from '../../utils/formatWorkoutDate'
+import { readBackupFile } from '../../utils/readBackupFile'
+import type { BackupData } from '../../utils/validateBackup'
+import { Button } from '../Button/Button'
+import styles from './ImportBackup.module.css'
+
+/**
+ * Restores a backup file. The chosen file is validated first; then what
+ * it contains is shown with a warning, and only "Replace all data"
+ * replaces the current data. An invalid file changes nothing.
+ *
+ * @returns The file field, and the confirmation once a valid file is chosen.
+ */
+export function ImportBackup() {
+  const inputId = useId()
+  const errorId = `${inputId}-error`
+  const inputRef = useRef<HTMLInputElement>(null)
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const [backup, setBackup] = useState<BackupData>()
+  const [error, setError] = useState<string>()
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  // A new key clears the chosen file from the field
+  const [inputKey, setInputKey] = useState(0)
+
+  useEffect(() => {
+    if (backup) {
+      cancelRef.current?.focus()
+    }
+  }, [backup])
+
+  /**
+   * Reads and validates the chosen file.
+   *
+   * @param event - The file field's change event.
+   */
+  async function handleChoose(
+    event: ChangeEvent<HTMLInputElement>,
+  ): Promise<void> {
+    const file = event.target.files?.[0]
+    setBackup(undefined)
+    setError(undefined)
+    setMessage('')
+    if (!file) {
+      return
+    }
+    const result = await readBackupFile(file)
+    if (result.ok) {
+      setBackup(result.data)
+    } else {
+      setError(result.error)
+    }
+  }
+
+  /** Closes the confirmation, clears the file and returns focus to the field. */
+  function cancel(): void {
+    setBackup(undefined)
+    setInputKey((key) => key + 1)
+    // The field is new after the key change, so focus it after rendering
+    setTimeout(() => inputRef.current?.focus(), 0)
+  }
+
+  /** Replaces all data with the backup, or shows why it failed. */
+  async function confirm(): Promise<void> {
+    if (!backup || busy) {
+      return
+    }
+    setBusy(true)
+    try {
+      await importAll(backup)
+      setMessage(`Restored ${formatBackupSummary(backup)}`)
+      cancel()
+    } catch (caught) {
+      setError(errorMessage(caught))
+      cancel()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className={styles.import}>
+      <div className={styles.field}>
+        <label htmlFor={inputId} className={styles.label}>
+          Backup file
+        </label>
+        <input
+          key={inputKey}
+          ref={inputRef}
+          id={inputId}
+          type="file"
+          accept="application/json,.json"
+          className={styles.input}
+          onChange={handleChoose}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+        />
+        {error && (
+          <p id={errorId} role="alert" className={styles.error}>
+            {error}
+          </p>
+        )}
+      </div>
+      {backup && (
+        <div className={styles.confirm}>
+          <p className={styles.question}>
+            This backup from {formatWorkoutDate(backup.exportedAt)} has{' '}
+            {formatBackupSummary(backup)}. Replace all your data with it? This
+            cannot be undone.
+          </p>
+          <div className={styles.actions}>
+            <Button variant="danger" onClick={confirm} disabled={busy}>
+              Replace all data
+            </Button>
+            <Button
+              ref={cancelRef}
+              variant="secondary"
+              onClick={cancel}
+              disabled={busy}
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+      <p role="status" className={styles.message}>
+        {message}
+      </p>
+    </div>
+  )
+}

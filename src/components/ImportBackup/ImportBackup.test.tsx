@@ -1,0 +1,91 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { exportAll } from '../../db/backup'
+import { addExercise, getExercises } from '../../db/exercises'
+import { resetDatabase } from '../../test/resetDatabase'
+import { ImportBackup } from './ImportBackup'
+
+/**
+ * Makes a backup file with one exercise named Row.
+ *
+ * @returns The file.
+ */
+function backupFile(): File {
+  const backup = {
+    app: 'repsetmemo',
+    version: 1,
+    exportedAt: new Date(2026, 11, 21, 14, 5).toISOString(),
+    exercises: [{ id: 1, name: 'Row' }],
+    routines: [],
+    workouts: [],
+    sets: [],
+  }
+  return new File([JSON.stringify(backup)], 'backup.json')
+}
+
+describe('ImportBackup', () => {
+  beforeEach(resetDatabase)
+
+  it('shows what the file has and replaces all data after confirming', async () => {
+    const user = userEvent.setup()
+    await addExercise('Squat')
+    render(<ImportBackup />)
+
+    await user.upload(screen.getByLabelText('Backup file'), backupFile())
+
+    expect(
+      await screen.findByText(
+        /This backup from Mon 21 Dec, 14:05 has 1 exercise, 0 routines, 0 workouts and 0 sets\./,
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+    expect((await getExercises()).map((e) => e.name)).toEqual(['Squat'])
+
+    await user.click(screen.getByRole('button', { name: 'Replace all data' }))
+
+    await waitFor(async () =>
+      expect((await getExercises()).map((e) => e.name)).toEqual(['Row']),
+    )
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Restored 1 exercise, 0 routines, 0 workouts and 0 sets',
+    )
+    expect(
+      screen.queryByRole('button', { name: 'Replace all data' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('changes nothing when cancelled', async () => {
+    const user = userEvent.setup()
+    await addExercise('Squat')
+    render(<ImportBackup />)
+
+    await user.upload(screen.getByLabelText('Backup file'), backupFile())
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('Backup file')).toHaveFocus(),
+    )
+    expect((await exportAll()).exercises.map((e) => e.name)).toEqual(['Squat'])
+  })
+
+  it('shows why an invalid file cannot be imported', async () => {
+    const user = userEvent.setup()
+    render(<ImportBackup />)
+
+    await user.upload(
+      screen.getByLabelText('Backup file'),
+      new File(['{"app":"other"}'], 'other.json'),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Not a RepSetMemo backup',
+    )
+    expect(screen.getByLabelText('Backup file')).toHaveAccessibleDescription(
+      'Not a RepSetMemo backup',
+    )
+    expect(
+      screen.queryByRole('button', { name: 'Replace all data' }),
+    ).not.toBeInTheDocument()
+  })
+})
