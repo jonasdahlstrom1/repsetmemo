@@ -57,6 +57,16 @@ describe('BottomNav', () => {
     expect(screen.getAllByRole('link', { current: 'page' })).toHaveLength(1)
   })
 
+  it('marks History as current on a workout page', () => {
+    renderAt('/workouts/7')
+
+    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(screen.getAllByRole('link', { current: 'page' })).toHaveLength(1)
+  })
+
   it('does not match paths that only share a prefix', () => {
     renderAt('/routinesxyz')
 
