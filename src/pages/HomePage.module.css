@@ -1,0 +1,45 @@
+/* Fills main, so the start buttons can sit at the bottom */
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.start {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.start h2 {
+  font-size: 1.125rem;
+}
+
+.message {
+  color: var(--color-text-muted);
+}
+
+.message a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Full width and a little taller than the minimum: the main action */
+.button {
+  width: 100%;
+  min-height: calc(var(--touch-target) + var(--space-2));
+  overflow-wrap: anywhere;
+}
+
+.error {
+  font-size: 0.875rem;
+  color: var(--color-danger);
+}

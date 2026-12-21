@@ -1,9 +1,11 @@
 .row {
   display: grid;
   /* The weight field keeps room for e.g. "102.5 kg" next to two buttons */
-  --reps-column: minmax(3.25rem, 1fr);
-  --weight-column: minmax(6.5rem, 1.25fr);
-  grid-template-columns: 1.25rem var(--reps-column) var(--weight-column) auto;
+  --reps: minmax(3.25rem, 1fr);
+  --weight: minmax(6.5rem, 1.25fr);
+  /* Fixed, so a new row (Log) lines up with logged rows (Save and delete) */
+  --actions: calc(var(--touch-target) * 2.5 + var(--space-1));
+  grid-template-columns: 1.25rem var(--reps) var(--weight) var(--actions);
   align-items: start;
   gap: var(--space-2);
   padding: var(--space-2) 0;
@@ -27,6 +29,12 @@
   gap: var(--space-1);
   /* Line up with the inputs, below their labels */
   margin-top: calc(1.25rem + var(--space-1));
+}
+
+/* The main button fills what the delete button leaves */
+.actions > :first-child {
+  flex: 1;
+  padding-inline: var(--space-2);
 }
 
 /* Spans the whole row, below the fields */

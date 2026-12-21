@@ -104,6 +104,19 @@ describe('exercises', () => {
     expect((await db.routines.get(routineId))?.exerciseIds).toEqual([bench])
   })
 
+  it('removes a deleted exercise from workouts it was added to', async () => {
+    const squat = await addExercise('Squat')
+    const row = await addExercise('Row')
+    const workoutId = await db.workouts.add({
+      date: '2026-12-01T18:00:00.000Z',
+      addedExerciseIds: [squat, row],
+    })
+
+    await deleteExercise(squat)
+
+    expect((await db.workouts.get(workoutId))?.addedExerciseIds).toEqual([row])
+  })
+
   it('refuses to delete an exercise with logged sets', async () => {
     const squat = await addExercise('Squat')
     await db.sets.add({

@@ -6,24 +6,28 @@ import styles from './AddRoutineExerciseForm.module.css'
 
 /** Props for {@link AddRoutineExerciseForm}. */
 export interface AddRoutineExerciseFormProps {
-  /** Exercises that can be added: those not yet in the routine. */
+  /** Exercises that can be added: those not yet in the routine or workout. */
   exercises: Exercise[]
   /** Adds the chosen exercise; return the save's promise. */
   onAdd: (exerciseId: number) => Promise<void>
+  /** Accessible name of the form. Defaults to "Add exercise to routine". */
+  formLabel?: string
 }
 
 /**
- * Sticky form at the bottom of the routine editor to add an exercise from
- * a list. A native select is used, since phones show it as an easy
- * full-screen picker. The first exercise is preselected, so one tap adds
- * it.
+ * Sticky form at the bottom of the routine editor or a workout to add an
+ * exercise from a list. A native select is used, since phones show it as
+ * an easy full-screen picker. The first exercise is preselected, so one
+ * tap adds it.
  *
- * @param props - The exercises to choose from and the add handler.
+ * @param props - The exercises to choose from, the add handler and the
+ *   form label.
  * @returns The add form.
  */
 export function AddRoutineExerciseForm({
   exercises,
   onAdd,
+  formLabel = 'Add exercise to routine',
 }: AddRoutineExerciseFormProps) {
   const selectId = useId()
   const errorId = `${selectId}-error`
@@ -60,7 +64,7 @@ export function AddRoutineExerciseForm({
     <form
       className={styles.form}
       onSubmit={handleSubmit}
-      aria-label="Add exercise to routine"
+      aria-label={formLabel}
       noValidate
     >
       <div className={styles.field}>

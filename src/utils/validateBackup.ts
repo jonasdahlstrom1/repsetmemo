@@ -104,14 +104,10 @@ function parseExercise(value: unknown, index: number): Exercise {
 function parseRoutine(value: unknown, index: number): Routine {
   const path = `routines[${index}]`
   const record = asRecord(value, path)
-  const exerciseIds = record.exerciseIds
-  if (!Array.isArray(exerciseIds) || !exerciseIds.every(isPositiveInteger)) {
-    throw new BackupError(`${path}.exerciseIds must be a list of ids`)
-  }
   return {
     id: readId(record, 'id', path),
     name: readName(record, path),
-    exerciseIds: [...exerciseIds],
+    exerciseIds: readIdList(record, 'exerciseIds', path),
   }
 }
 
@@ -131,6 +127,9 @@ function parseWorkout(value: unknown, index: number): Workout {
   }
   if (record.routineId !== undefined) {
     workout.routineId = readId(record, 'routineId', path)
+  }
+  if (record.addedExerciseIds !== undefined) {
+    workout.addedExerciseIds = readIdList(record, 'addedExerciseIds', path)
   }
   return workout
 }
@@ -203,7 +202,8 @@ function assertUniqueExerciseNames(exercises: Exercise[]): void {
 }
 
 /**
- * Checks that routines and sets only refer to records in the backup.
+ * Checks that routines, workouts and sets only refer to records in the
+ * backup.
  * A workout's routineId may refer to a deleted routine, which is allowed.
  *
  * @param data - The parsed backup.
@@ -217,6 +217,14 @@ function assertReferencesExist(data: BackupData): void {
     if (missing !== undefined) {
       throw new BackupError(
         `Routine ${routine.id} refers to missing exercise ${missing}`,
+      )
+    }
+  }
+  for (const workout of data.workouts) {
+    const missing = workout.addedExerciseIds?.find((id) => !exerciseIds.has(id))
+    if (missing !== undefined) {
+      throw new BackupError(
+        `Workout ${workout.id} refers to missing exercise ${missing}`,
       )
     }
   }
@@ -277,6 +285,26 @@ function readId(record: UnknownRecord, key: string, path: string): number {
     throw new BackupError(`${path}.${key} must be a positive whole number`)
   }
   return value
+}
+
+/**
+ * Reads a list of ids, e.g. a routine's exercises.
+ *
+ * @param record - The record.
+ * @param key - The field name.
+ * @param path - Where the record is, for error messages.
+ * @returns A copy of the list.
+ */
+function readIdList(
+  record: UnknownRecord,
+  key: string,
+  path: string,
+): number[] {
+  const value = record[key]
+  if (!Array.isArray(value) || !value.every(isPositiveInteger)) {
+    throw new BackupError(`${path}.${key} must be a list of ids`)
+  }
+  return [...value]
 }
 
 /**

@@ -27,6 +27,11 @@ export interface Workout {
   date: string
   /** The routine the workout was started from, if any. */
   routineId?: number
+  /**
+   * Exercises added during the workout, beyond its routine, in the order
+   * added. Not indexed, so it needs no schema change.
+   */
+  addedExerciseIds?: number[]
 }
 
 /**

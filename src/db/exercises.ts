@@ -60,7 +60,8 @@ export async function renameExercise(id: number, name: string): Promise<void> {
 }
 
 /**
- * Deletes an exercise and removes it from every routine. Exercises with
+ * Deletes an exercise and removes it from every routine and from the
+ * exercises added to workouts. Exercises with
  * logged sets cannot be deleted, so workout history is never lost.
  *
  * @param id - The exercise id.
@@ -68,18 +69,32 @@ export async function renameExercise(id: number, name: string): Promise<void> {
  * @throws Error if the exercise has logged sets.
  */
 export function deleteExercise(id: number): Promise<void> {
-  return db.transaction('rw', db.exercises, db.routines, db.sets, async () => {
-    const loggedSets = await db.sets.where('exerciseId').equals(id).count()
-    if (loggedSets > 0) {
-      throw new Error('An exercise with logged sets cannot be deleted')
-    }
-    await db.routines.toCollection().modify((routine) => {
-      routine.exerciseIds = routine.exerciseIds.filter(
-        (exerciseId) => exerciseId !== id,
-      )
-    })
-    await db.exercises.delete(id)
-  })
+  return db.transaction(
+    'rw',
+    db.exercises,
+    db.routines,
+    db.workouts,
+    db.sets,
+    async () => {
+      const loggedSets = await db.sets.where('exerciseId').equals(id).count()
+      if (loggedSets > 0) {
+        throw new Error('An exercise with logged sets cannot be deleted')
+      }
+      await db.routines.toCollection().modify((routine) => {
+        routine.exerciseIds = routine.exerciseIds.filter(
+          (exerciseId) => exerciseId !== id,
+        )
+      })
+      await db.workouts
+        .filter((workout) => workout.addedExerciseIds?.includes(id) ?? false)
+        .modify((workout) => {
+          workout.addedExerciseIds = workout.addedExerciseIds?.filter(
+            (exerciseId) => exerciseId !== id,
+          )
+        })
+      await db.exercises.delete(id)
+    },
+  )
 }
 
 /**
