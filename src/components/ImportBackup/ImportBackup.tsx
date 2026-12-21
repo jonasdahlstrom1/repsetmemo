@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
 import { importAll } from '../../db/backup'
 import { errorMessage } from '../../utils/errorMessage'
 import { formatBackupSummary } from '../../utils/formatBackupSummary'
-import { formatWorkoutDate } from '../../utils/formatWorkoutDate'
+import { formatBackupDate } from '../../utils/formatBackupDate'
 import { readBackupFile } from '../../utils/readBackupFile'
 import type { BackupData } from '../../utils/validateBackup'
 import { Button } from '../Button/Button'
@@ -125,7 +125,7 @@ export function ImportBackup() {
       {backup && (
         <div className={styles.confirm}>
           <p className={styles.question}>
-            This backup from {formatWorkoutDate(backup.exportedAt)} has{' '}
+            This backup from {formatBackupDate(backup.exportedAt)} has{' '}
             {formatBackupSummary(backup)}. Replace all your data with it? This
             cannot be undone.
           </p>

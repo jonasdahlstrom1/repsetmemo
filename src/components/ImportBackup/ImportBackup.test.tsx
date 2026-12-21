@@ -37,7 +37,7 @@ describe('ImportBackup', () => {
     expect(screen.getByText('backup.json')).toBeInTheDocument()
     expect(
       await screen.findByText(
-        /This backup from Mon 21 Dec, 14:05 has 1 exercise, 0 routines, 0 workouts and 0 sets\./,
+        /This backup from Mon, 21 Dec 2026, 14:05 has 1 exercise, 0 routines, 0 workouts and 0 sets\./,
       ),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
