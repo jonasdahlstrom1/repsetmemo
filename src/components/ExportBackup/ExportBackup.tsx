@@ -3,12 +3,13 @@ import { exportAll } from '../../db/backup'
 import { backupFileName } from '../../utils/backupFileName'
 import { downloadJson } from '../../utils/downloadJson'
 import { errorMessage } from '../../utils/errorMessage'
+import { formatCount } from '../../utils/formatCount'
 import { Button } from '../Button/Button'
 import styles from './ExportBackup.module.css'
 
 /**
- * A button that downloads all data as a JSON backup file, then says what
- * was exported.
+ * A button that downloads all data as a JSON backup file, then names the
+ * file and how many workouts it has.
  *
  * @returns The export button and its message.
  */
@@ -27,7 +28,9 @@ export function ExportBackup() {
       const fileName = backupFileName(now)
       downloadJson(data, fileName)
       setMessage(
-        `Exported ${formatCount(data.workouts.length, 'workout')} to ${fileName}`,
+        // The browser does not say whether the file was saved, only that
+        // the download started
+        `Download started: ${fileName} with ${formatCount(data.workouts.length, 'workout')}`,
       )
     } catch (caught) {
       setMessage('')
@@ -52,15 +55,4 @@ export function ExportBackup() {
       )}
     </div>
   )
-}
-
-/**
- * Formats a count with a singular or plural noun, e.g. "1 workout".
- *
- * @param count - The number.
- * @param noun - The singular noun.
- * @returns The text.
- */
-function formatCount(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? '' : 's'}`
 }

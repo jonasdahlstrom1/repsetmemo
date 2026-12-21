@@ -1,3 +1,4 @@
+import { formatCount } from './formatCount'
 import type { BackupData } from './validateBackup'
 
 /**
@@ -9,20 +10,9 @@ import type { BackupData } from './validateBackup'
  */
 export function formatBackupSummary(data: BackupData): string {
   const parts = [
-    count(data.exercises.length, 'exercise'),
-    count(data.routines.length, 'routine'),
-    count(data.workouts.length, 'workout'),
+    formatCount(data.exercises.length, 'exercise'),
+    formatCount(data.routines.length, 'routine'),
+    formatCount(data.workouts.length, 'workout'),
   ]
-  return `${parts.join(', ')} and ${count(data.sets.length, 'set')}`
-}
-
-/**
- * Formats a count with a singular or plural noun.
- *
- * @param value - The number.
- * @param noun - The singular noun.
- * @returns The text, e.g. "1 routine" or "2 routines".
- */
-function count(value: number, noun: string): string {
-  return `${value} ${noun}${value === 1 ? '' : 's'}`
+  return `${parts.join(', ')} and ${formatCount(data.sets.length, 'set')}`
 }

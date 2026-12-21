@@ -22,7 +22,10 @@ export function ImportBackup() {
   const cancelRef = useRef<HTMLButtonElement>(null)
   const [backup, setBackup] = useState<BackupData>()
   const [fileName, setFileName] = useState<string>()
+  // Why the chosen file cannot be used, shown at the file field
   const [error, setError] = useState<string>()
+  // Why a valid backup could not be written, shown in the confirmation
+  const [importError, setImportError] = useState<string>()
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   // A new key clears the chosen file from the field
@@ -59,6 +62,7 @@ export function ImportBackup() {
     setFileName(file?.name)
     setBackup(undefined)
     setError(undefined)
+    setImportError(undefined)
     setMessage('')
     if (!file) {
       return
@@ -78,23 +82,28 @@ export function ImportBackup() {
   function cancel(): void {
     setBackup(undefined)
     setFileName(undefined)
+    setImportError(undefined)
     focusInput.current = true
     setInputKey((key) => key + 1)
   }
 
-  /** Replaces all data with the backup, or shows why it failed. */
+  /**
+   * Replaces all data with the backup. If that fails, nothing has changed
+   * (the import is all or nothing), so the confirmation stays open with
+   * the reason and the user can try again or cancel.
+   */
   async function confirm(): Promise<void> {
     if (!backup || busy) {
       return
     }
     setBusy(true)
+    setImportError(undefined)
     try {
       await importAll(backup)
       setMessage(`Restored ${formatBackupSummary(backup)}`)
       cancel()
     } catch (caught) {
-      setError(errorMessage(caught))
-      cancel()
+      setImportError(errorMessage(caught))
     } finally {
       setBusy(false)
     }
@@ -148,6 +157,11 @@ export function ImportBackup() {
               Cancel
             </Button>
           </div>
+          {importError && (
+            <p role="alert" className={styles.error}>
+              Nothing was changed. {importError}
+            </p>
+          )}
         </div>
       )}
       <p role="status" className={styles.message}>
