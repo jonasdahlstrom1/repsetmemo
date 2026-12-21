@@ -3,6 +3,7 @@ import { exportAll } from '../../db/backup'
 import { backupFileName } from '../../utils/backupFileName'
 import { downloadJson } from '../../utils/downloadJson'
 import { errorMessage } from '../../utils/errorMessage'
+import { formatCount } from '../../utils/formatCount'
 import { Button } from '../Button/Button'
 import styles from './ExportBackup.module.css'
 
@@ -52,15 +53,4 @@ export function ExportBackup() {
       )}
     </div>
   )
-}
-
-/**
- * Formats a count with a singular or plural noun, e.g. "1 workout".
- *
- * @param count - The number.
- * @param noun - The singular noun.
- * @returns The text.
- */
-function formatCount(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? '' : 's'}`
 }
