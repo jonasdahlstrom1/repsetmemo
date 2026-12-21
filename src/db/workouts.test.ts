@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { resetDatabase } from '../test/resetDatabase'
+import { addExercise } from './exercises'
 import { db } from './database'
 import {
+  addWorkoutExercise,
   deleteWorkout,
   getWorkout,
   getWorkouts,
@@ -61,5 +63,46 @@ describe('workouts', () => {
     expect(
       await db.sets.where('workoutId').equals(otherWorkoutId).count(),
     ).toBe(1)
+  })
+})
+
+describe('addWorkoutExercise', () => {
+  beforeEach(resetDatabase)
+
+  it('adds exercises in order, each once', async () => {
+    const squat = await addExercise('Squat')
+    const row = await addExercise('Row')
+    const id = await startWorkout()
+
+    await addWorkoutExercise(id, row)
+    await addWorkoutExercise(id, squat)
+    await addWorkoutExercise(id, row)
+
+    expect((await getWorkout(id))?.addedExerciseIds).toEqual([row, squat])
+  })
+
+  it('keeps additions made at the same time', async () => {
+    const squat = await addExercise('Squat')
+    const row = await addExercise('Row')
+    const id = await startWorkout()
+
+    await Promise.all([
+      addWorkoutExercise(id, squat),
+      addWorkoutExercise(id, row),
+    ])
+
+    expect((await getWorkout(id))?.addedExerciseIds).toHaveLength(2)
+  })
+
+  it('rejects a missing workout or exercise', async () => {
+    const squat = await addExercise('Squat')
+    const id = await startWorkout()
+
+    await expect(addWorkoutExercise(999, squat)).rejects.toThrow(
+      'Workout 999 does not exist',
+    )
+    await expect(addWorkoutExercise(id, 999)).rejects.toThrow(
+      'Exercise 999 does not exist',
+    )
   })
 })

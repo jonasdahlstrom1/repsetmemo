@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { addExercise } from '../db/exercises'
 import { addRoutine, removeRoutineExercise } from '../db/routines'
 import { addSet, getSetsForWorkout } from '../db/sets'
-import { startWorkout } from '../db/workouts'
+import { getWorkout, startWorkout } from '../db/workouts'
 import { routes } from '../routes'
 import { resetDatabase } from '../test/resetDatabase'
 
@@ -13,10 +13,12 @@ import { resetDatabase } from '../test/resetDatabase'
  * Renders the app at a URL.
  *
  * @param path - The URL, e.g. "/workouts/1".
+ * @returns The router, to check where it navigated.
  */
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(<RouterProvider router={router} />)
+  return router
 }
 
 /**
@@ -86,8 +88,13 @@ describe('WorkoutPage', () => {
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Add' }))
 
+    // Stored on the workout, so it stays after a reload
+    await waitFor(async () =>
+      expect((await getWorkout(workoutId))?.addedExerciseIds).toHaveLength(1),
+    )
+
     const row = within(await screen.findByRole('region', { name: 'Row' }))
-    await user.type(row.getByLabelText('Reps'), '12')
+    await user.type(await row.findByLabelText('Reps'), '12')
     await user.type(row.getByLabelText('Weight (kg)'), '40,5')
     await user.click(row.getByRole('button', { name: 'Log set 1' }))
 
@@ -114,6 +121,21 @@ describe('WorkoutPage', () => {
     expect(
       await screen.findByRole('button', { name: 'Save set 1' }),
     ).toBeInTheDocument()
+  })
+
+  it('finishes the workout and returns to the home page', async () => {
+    const user = userEvent.setup()
+    const workoutId = await startWorkout()
+    const router = renderAt(`/workouts/${workoutId}`)
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Finish workout' }),
+    )
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'RepSetMemo' }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
   })
 
   it('links to the exercises page when there are no exercises', async () => {

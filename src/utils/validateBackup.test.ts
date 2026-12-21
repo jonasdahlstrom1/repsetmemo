@@ -18,7 +18,7 @@ function validBackup(): BackupData {
     routines: [{ id: 1, name: 'Full body', exerciseIds: [1, 2] }],
     workouts: [
       { id: 1, date: '2026-12-01T18:00:00.000Z', routineId: 1 },
-      { id: 2, date: '2026-12-08T18:00:00.000Z' },
+      { id: 2, date: '2026-12-08T18:00:00.000Z', addedExerciseIds: [1] },
     ],
     sets: [
       { id: 1, workoutId: 1, exerciseId: 1, reps: 5, weightKg: 100, order: 0 },
@@ -95,6 +95,11 @@ describe('validateBackup', () => {
     ['routines', { id: 1, name: 'A', exerciseIds: [1.5] }, 'exerciseIds'],
     ['workouts', { id: 1, date: 'x' }, 'workouts[0].date must be a date'],
     ['workouts', { id: 1, date: '2026-12-01', routineId: -1 }, 'routineId'],
+    [
+      'workouts',
+      { id: 1, date: '2026-12-01', addedExerciseIds: [0] },
+      'workouts[0].addedExerciseIds must be a list of ids',
+    ],
   ] as const)('rejects an invalid record in %s', (table, record, message) => {
     const backup = validBackup()
     ;(backup[table] as unknown[])[0] = record
@@ -149,6 +154,10 @@ describe('validateBackup', () => {
     [
       (backup: BackupData) => (backup.routines[0].exerciseIds = [1, 9]),
       'Routine 1 refers to missing exercise 9',
+    ],
+    [
+      (backup: BackupData) => (backup.workouts[1].addedExerciseIds = [9]),
+      'Workout 2 refers to missing exercise 9',
     ],
     [
       (backup: BackupData) => (backup.sets[0].workoutId = 9),

@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
+import { Button } from '../components/Button/Button'
 import { AddRoutineExerciseForm } from '../components/AddRoutineExerciseForm/AddRoutineExerciseForm'
 import { WorkoutExercise } from '../components/WorkoutExercise/WorkoutExercise'
 import { useExercises } from '../hooks/useExercises'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useRoutine } from '../hooks/useRoutines'
 import { useWorkoutSets } from '../hooks/useSets'
+import { addWorkoutExercise } from '../db/workouts'
 import { useWorkout } from '../hooks/useWorkouts'
 import type { Exercise, Routine, Workout, WorkoutSet } from '../types/models'
 import { formatWorkoutDate } from '../utils/formatWorkoutDate'
@@ -15,7 +17,8 @@ import styles from './WorkoutPage.module.css'
 /**
  * Logs sets during a workout (route `/workouts/:id`): one section per
  * exercise, from the routine it was started from and any added on the
- * page. Shows "not found" for an unknown or invalid id. Changes are
+ * page, and a button to finish it. Shows "not found" for an unknown or
+ * invalid id. Changes are
  * announced in a status region.
  *
  * @returns The workout page.
@@ -51,7 +54,6 @@ export function WorkoutPage() {
         <p className={styles.message}>Loading…</p>
       ) : (
         <WorkoutLog
-          // Another workout starts with no added exercises
           key={workout.id}
           workout={workout}
           routine={routine}
@@ -77,9 +79,8 @@ interface WorkoutLogProps {
 }
 
 /**
- * The log for a loaded workout. Exercises added on the page are kept in
- * local state: a workout stores no exercise list, so an added exercise is
- * saved with its first logged set.
+ * The log for a loaded workout. Exercises added on the page are stored on
+ * the workout, so they stay after a reload even before a set is logged.
  *
  * @param props - The workout, its routine, sets, all exercises and the status callback.
  * @returns The workout sections.
@@ -91,14 +92,14 @@ function WorkoutLog({
   exercises,
   onStatus,
 }: WorkoutLogProps) {
-  const [addedIds, setAddedIds] = useState<number[]>([])
+  const navigate = useNavigate()
   const names = new Map(
     exercises.map((exercise) => [exercise.id, exercise.name]),
   )
   const exerciseIds = workoutExerciseIds(
     routine?.exerciseIds ?? [],
     sets,
-    addedIds,
+    workout.addedExerciseIds ?? [],
   )
   const available = exercises.filter(
     (exercise) => !exerciseIds.includes(exercise.id),
@@ -108,15 +109,14 @@ function WorkoutLog({
     (workout.routineId === undefined ? 'Empty workout' : 'Deleted routine')
 
   /**
-   * Shows an exercise in the workout until it gets its first set.
+   * Adds an exercise to the workout.
    *
    * @param exerciseId - The exercise to add.
-   * @returns A resolved promise, for the add form.
+   * @returns A promise that rejects if saving fails, for the add form.
    */
-  function handleAdd(exerciseId: number): Promise<void> {
-    setAddedIds((ids) => [...ids, exerciseId])
+  async function handleAdd(exerciseId: number): Promise<void> {
+    await addWorkoutExercise(workout.id, exerciseId)
     onStatus(`Added ${names.get(exerciseId)}`)
-    return Promise.resolve()
   }
 
   return (
@@ -139,6 +139,13 @@ function WorkoutLog({
           />
         ))
       )}
+      <Button
+        variant="secondary"
+        className={styles.finish}
+        onClick={() => navigate('/')}
+      >
+        Finish workout
+      </Button>
       {exercises.length === 0 ? (
         <p className={styles.footerMessage}>
           You have no exercises yet.{' '}
