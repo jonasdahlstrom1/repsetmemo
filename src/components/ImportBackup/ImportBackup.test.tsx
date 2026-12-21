@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { exportAll } from '../../db/backup'
@@ -7,21 +7,39 @@ import { resetDatabase } from '../../test/resetDatabase'
 import { ImportBackup } from './ImportBackup'
 
 /**
- * Makes a backup file with one exercise named Row.
+ * Makes a backup file with the given exercises.
  *
+ * @param exerciseNames - The exercise names in the backup.
  * @returns The file.
  */
-function backupFile(): File {
+function backupFile(exerciseNames = ['Row']): File {
   const backup = {
     app: 'repsetmemo',
     version: 1,
     exportedAt: new Date(2026, 11, 21, 14, 5).toISOString(),
-    exercises: [{ id: 1, name: 'Row' }],
+    exercises: exerciseNames.map((name, index) => ({ id: index + 1, name })),
     routines: [],
     workouts: [],
     sets: [],
   }
   return new File([JSON.stringify(backup)], 'backup.json')
+}
+
+/**
+ * Makes a file whose contents take a while to read.
+ *
+ * @param file - The file to wrap.
+ * @param name - The file name.
+ * @param delay - How long reading takes, in milliseconds.
+ * @returns The file.
+ */
+function slowFile(file: File, name: string, delay: number): File {
+  const slow = new File([file], name)
+  Object.defineProperty(slow, 'text', {
+    value: () =>
+      new Promise((resolve) => setTimeout(() => resolve(file.text()), delay)),
+  })
+  return slow
 }
 
 describe('ImportBackup', () => {
@@ -70,6 +88,28 @@ describe('ImportBackup', () => {
       expect(screen.getByLabelText('Choose backup file')).toHaveFocus(),
     )
     expect((await exportAll()).exercises.map((e) => e.name)).toEqual(['Squat'])
+  })
+
+  it('ignores a file that finishes reading after a newer choice', async () => {
+    render(<ImportBackup />)
+    const input = screen.getByLabelText('Choose backup file')
+
+    fireEvent.change(input, {
+      target: {
+        files: [slowFile(backupFile(['Row', 'Squat']), 'old.json', 100)],
+      },
+    })
+    fireEvent.change(input, {
+      target: { files: [slowFile(backupFile(), 'new.json', 10)] },
+    })
+
+    expect(
+      await screen.findByText(/has 1 exercise, 0 routines/),
+    ).toBeInTheDocument()
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    expect(screen.getByText('new.json')).toBeInTheDocument()
+    expect(screen.getByText(/has 1 exercise, 0 routines/)).toBeInTheDocument()
+    expect(screen.queryByText(/has 2 exercises/)).not.toBeInTheDocument()
   })
 
   it('shows why an invalid file cannot be imported', async () => {

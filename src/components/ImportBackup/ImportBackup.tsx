@@ -29,6 +29,8 @@ export function ImportBackup() {
   const [inputKey, setInputKey] = useState(0)
 
   const focusInput = useRef(false)
+  // Counts file choices, so a slow read of an earlier file is ignored
+  const latestChoice = useRef(0)
 
   useEffect(() => {
     if (backup) {
@@ -52,6 +54,7 @@ export function ImportBackup() {
   async function handleChoose(
     event: ChangeEvent<HTMLInputElement>,
   ): Promise<void> {
+    const choice = ++latestChoice.current
     const file = event.target.files?.[0]
     setFileName(file?.name)
     setBackup(undefined)
@@ -61,6 +64,9 @@ export function ImportBackup() {
       return
     }
     const result = await readBackupFile(file)
+    if (choice !== latestChoice.current) {
+      return
+    }
     if (result.ok) {
       setBackup(result.data)
     } else {
