@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { requestPersistentStorage } from './persist'
+import { isStoragePersistent, requestPersistentStorage } from './persist'
 
 /**
  * Replaces `navigator.storage` for one test.
@@ -48,5 +48,27 @@ describe('requestPersistentStorage', () => {
     })
 
     expect(await requestPersistentStorage()).toBe(false)
+  })
+})
+
+describe('isStoragePersistent', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it.each([true, false])('returns the browser state (%s)', async (state) => {
+    const persist = vi.fn()
+    stubStorage({ persisted: vi.fn().mockResolvedValue(state), persist })
+
+    expect(await isStoragePersistent()).toBe(state)
+    expect(persist).not.toHaveBeenCalled()
+  })
+
+  it('returns false without support or when the browser throws', async () => {
+    stubStorage(undefined)
+    expect(await isStoragePersistent()).toBe(false)
+
+    stubStorage({ persisted: vi.fn().mockRejectedValue(new Error('blocked')) })
+    expect(await isStoragePersistent()).toBe(false)
   })
 })

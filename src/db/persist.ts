@@ -19,3 +19,17 @@ export async function requestPersistentStorage(): Promise<boolean> {
     return false
   }
 }
+
+/**
+ * Reads whether the app's storage is persistent, without asking for it.
+ *
+ * @returns True if it is persistent, false if not, if the browser does
+ *   not support the Storage API, or if reading fails.
+ */
+export async function isStoragePersistent(): Promise<boolean> {
+  try {
+    return (await navigator.storage?.persisted?.()) ?? false
+  } catch {
+    return false
+  }
+}
