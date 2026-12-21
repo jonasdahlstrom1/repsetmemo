@@ -1,0 +1,19 @@
+.exercise {
+  display: flex;
+  flex-direction: column;
+}
+
+.exercise h2 {
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.previous {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.error {
+  font-size: 0.875rem;
+  color: var(--color-danger);
+}

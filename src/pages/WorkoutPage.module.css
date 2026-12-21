@@ -1,0 +1,42 @@
+/* Fills main, so the add form can sit at the bottom (margin-top: auto) */
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.message {
+  color: var(--color-text-muted);
+}
+
+.message a,
+.footerMessage a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Sits right below the heading */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+  margin-top: calc(var(--space-4) * -1);
+}
+
+.title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.date {
+  color: var(--color-text-muted);
+}
+
+/* Takes the add form's place at the bottom when nothing can be added */
+.footerMessage {
+  margin-top: auto;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
