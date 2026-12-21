@@ -37,6 +37,20 @@ describe('routines', () => {
     expect(routines[1].exerciseIds).toEqual([])
   })
 
+  it('lists routines alphabetically regardless of case', async () => {
+    await addRoutine('Push')
+    await addRoutine('legs')
+    await addRoutine('Arms')
+
+    const routines = await getRoutines()
+
+    expect(routines.map((routine) => routine.name)).toEqual([
+      'Arms',
+      'legs',
+      'Push',
+    ])
+  })
+
   it('gets one routine by id', async () => {
     const id = await addRoutine('Push')
 

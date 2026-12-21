@@ -1,4 +1,5 @@
 import type { Routine } from '../types/models'
+import { compareNames } from '../utils/compareNames'
 import { normalizeName } from '../utils/normalizeName'
 import { assertExercisesExist } from './assertExists'
 import { db } from './database'
@@ -25,10 +26,11 @@ export async function addRoutine(
 /**
  * Lists all routines.
  *
- * @returns The routines sorted by name.
+ * @returns The routines sorted alphabetically, ignoring case.
  */
-export function getRoutines(): Promise<Routine[]> {
-  return db.routines.orderBy('name').toArray()
+export async function getRoutines(): Promise<Routine[]> {
+  const routines = await db.routines.toArray()
+  return routines.sort((a, b) => compareNames(a.name, b.name))
 }
 
 /**
