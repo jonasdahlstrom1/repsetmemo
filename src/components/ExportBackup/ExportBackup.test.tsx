@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { startWorkout } from '../../db/workouts'
@@ -20,8 +20,11 @@ describe('ExportBackup', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Export data' }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      /^Exported 1 workout to repsetmemo-backup-\d{4}-\d{2}-\d{2}\.json$/,
+    // The status region is there from the start, so wait for its text
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        /^Exported 1 workout to repsetmemo-backup-\d{4}-\d{2}-\d{2}\.json$/,
+      ),
     )
     const [data, fileName] = vi.mocked(downloadJson).mock.calls[0]
     expect(data).toMatchObject({ app: 'repsetmemo', workouts: [{}] })

@@ -47,8 +47,10 @@ describe('ImportBackup', () => {
     await waitFor(async () =>
       expect((await getExercises()).map((e) => e.name)).toEqual(['Row']),
     )
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Restored 1 exercise, 0 routines, 0 workouts and 0 sets',
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Restored 1 exercise, 0 routines, 0 workouts and 0 sets',
+      ),
     )
     expect(
       screen.queryByRole('button', { name: 'Replace all data' }),
