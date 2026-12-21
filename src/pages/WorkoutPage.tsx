@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { ConfirmDeleteButton } from '../components/ConfirmDeleteButton/ConfirmDeleteButton'
 import { Button } from '../components/Button/Button'
 import { AddRoutineExerciseForm } from '../components/AddRoutineExerciseForm/AddRoutineExerciseForm'
 import { WorkoutExercise } from '../components/WorkoutExercise/WorkoutExercise'
@@ -7,19 +8,19 @@ import { useExercises } from '../hooks/useExercises'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useRoutine } from '../hooks/useRoutines'
 import { useWorkoutSets } from '../hooks/useSets'
-import { addWorkoutExercise } from '../db/workouts'
+import { addWorkoutExercise, deleteWorkout } from '../db/workouts'
 import { useWorkout } from '../hooks/useWorkouts'
 import type { Exercise, Routine, Workout, WorkoutSet } from '../types/models'
 import { formatWorkoutDate } from '../utils/formatWorkoutDate'
 import { workoutExerciseIds } from '../utils/workoutExerciseIds'
+import { workoutTitle } from '../utils/workoutSummary'
 import styles from './WorkoutPage.module.css'
 
 /**
  * Logs sets during a workout (route `/workouts/:id`): one section per
  * exercise, from the routine it was started from and any added on the
- * page, and a button to finish it. Shows "not found" for an unknown or
- * invalid id. Changes are
- * announced in a status region.
+ * page, and buttons to finish or delete it. Shows "not found" for an
+ * unknown or invalid id. Changes are announced in a status region.
  *
  * @returns The workout page.
  */
@@ -104,9 +105,7 @@ function WorkoutLog({
   const available = exercises.filter(
     (exercise) => !exerciseIds.includes(exercise.id),
   )
-  const title =
-    routine?.name ??
-    (workout.routineId === undefined ? 'Empty workout' : 'Deleted routine')
+  const title = workoutTitle(workout, routine)
 
   /**
    * Adds an exercise to the workout.
@@ -117,6 +116,12 @@ function WorkoutLog({
   async function handleAdd(exerciseId: number): Promise<void> {
     await addWorkoutExercise(workout.id, exerciseId)
     onStatus(`Added ${names.get(exerciseId)}`)
+  }
+
+  /** Deletes the workout and its sets, then shows the history. */
+  async function handleDelete(): Promise<void> {
+    await deleteWorkout(workout.id)
+    navigate('/history')
   }
 
   return (
@@ -142,10 +147,20 @@ function WorkoutLog({
       <Button
         variant="secondary"
         className={styles.finish}
-        onClick={() => navigate('/')}
+        onClick={() => navigate('/history')}
       >
         Finish workout
       </Button>
+      <ConfirmDeleteButton
+        label="Delete workout"
+        question={
+          sets.length === 0
+            ? 'Delete this empty workout?'
+            : `Delete this workout and its ${sets.length === 1 ? '1 set' : `${sets.length} sets`}?`
+        }
+        confirmLabel="Delete this workout for good"
+        onDelete={handleDelete}
+      />
       {exercises.length === 0 ? (
         <p className={styles.footerMessage}>
           You have no exercises yet.{' '}

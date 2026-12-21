@@ -45,8 +45,3 @@
 .finish {
   width: 100%;
 }
-
-/* At the bottom, within thumb reach, when nothing can be added */
-.finish:last-child {
-  margin-top: auto;
-}

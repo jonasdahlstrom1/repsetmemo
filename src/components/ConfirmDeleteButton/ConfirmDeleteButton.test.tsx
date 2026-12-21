@@ -1,12 +1,18 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { DeleteRoutineButton } from './DeleteRoutineButton'
+import { ConfirmDeleteButton } from './ConfirmDeleteButton'
 
-describe('DeleteRoutineButton', () => {
+const PROPS = {
+  label: 'Delete routine',
+  question: 'Delete Push? Workouts started from it are kept.',
+  confirmLabel: 'Delete Push for good',
+}
+
+describe('ConfirmDeleteButton', () => {
   it('asks for confirmation with focus on Cancel, then deletes', async () => {
     const onDelete = vi.fn(() => Promise.resolve())
-    render(<DeleteRoutineButton routineName="Push" onDelete={onDelete} />)
+    render(<ConfirmDeleteButton {...PROPS} onDelete={onDelete} />)
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Delete routine' }),
@@ -26,7 +32,7 @@ describe('DeleteRoutineButton', () => {
   })
 
   it('returns focus to the button when cancelled', async () => {
-    render(<DeleteRoutineButton routineName="Push" onDelete={vi.fn()} />)
+    render(<ConfirmDeleteButton {...PROPS} onDelete={vi.fn()} />)
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Delete routine' }),
@@ -38,7 +44,7 @@ describe('DeleteRoutineButton', () => {
 
   it('shows an error when deleting fails', async () => {
     const onDelete = vi.fn(() => Promise.reject(new Error('Disk full')))
-    render(<DeleteRoutineButton routineName="Push" onDelete={onDelete} />)
+    render(<ConfirmDeleteButton {...PROPS} onDelete={onDelete} />)
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Delete routine' }),

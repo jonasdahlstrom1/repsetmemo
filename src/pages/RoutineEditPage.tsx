@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { AddRoutineExerciseForm } from '../components/AddRoutineExerciseForm/AddRoutineExerciseForm'
-import { DeleteRoutineButton } from '../components/DeleteRoutineButton/DeleteRoutineButton'
+import { ConfirmDeleteButton } from '../components/ConfirmDeleteButton/ConfirmDeleteButton'
 import { RenameRoutineForm } from '../components/RenameRoutineForm/RenameRoutineForm'
 import {
   RoutineExerciseItem,
@@ -235,7 +235,12 @@ function RoutineEditor({ routine, exercises, onStatus }: RoutineEditorProps) {
           </p>
         )}
       </section>
-      <DeleteRoutineButton routineName={routine.name} onDelete={handleDelete} />
+      <ConfirmDeleteButton
+        label="Delete routine"
+        question={`Delete ${routine.name}? Workouts started from it are kept.`}
+        confirmLabel={`Delete ${routine.name} for good`}
+        onDelete={handleDelete}
+      />
       {exercises.length === 0 ? (
         <p className={styles.footerMessage}>
           You have no exercises yet.{' '}

@@ -123,7 +123,7 @@ describe('WorkoutPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('finishes the workout and returns to the home page', async () => {
+  it('finishes the workout and shows the history', async () => {
     const user = userEvent.setup()
     const workoutId = await startWorkout()
     const router = renderAt(`/workouts/${workoutId}`)
@@ -133,9 +133,9 @@ describe('WorkoutPage', () => {
     )
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'RepSetMemo' }),
+      await screen.findByRole('heading', { level: 1, name: 'History' }),
     ).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/')
+    expect(router.state.location.pathname).toBe('/history')
   })
 
   it('links to the exercises page when there are no exercises', async () => {
@@ -145,5 +145,34 @@ describe('WorkoutPage', () => {
     expect(
       await screen.findByRole('link', { name: 'Create exercises' }),
     ).toHaveAttribute('href', '/exercises')
+  })
+})
+
+describe('WorkoutPage delete', () => {
+  beforeEach(resetDatabase)
+
+  it('deletes the workout and its sets after confirming', async () => {
+    const user = userEvent.setup()
+    const squat = await addExercise('Squat')
+    const workoutId = await startWorkout()
+    await addSet(workoutId, squat, 5, 100)
+    const router = renderAt(`/workouts/${workoutId}`)
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Delete workout' }),
+    )
+    expect(
+      screen.getByText('Delete this workout and its 1 set?'),
+    ).toBeInTheDocument()
+    await user.click(
+      screen.getByRole('button', { name: 'Delete this workout for good' }),
+    )
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'History' }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/history')
+    expect(await getWorkout(workoutId)).toBeUndefined()
+    expect(await getSetsForWorkout(workoutId)).toEqual([])
   })
 })

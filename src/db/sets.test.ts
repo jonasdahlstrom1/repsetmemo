@@ -7,6 +7,7 @@ import {
   deleteSet,
   getPreviousSets,
   getSetsForWorkout,
+  getWorkoutSetCounts,
   updateSet,
 } from './sets'
 import { startWorkout } from './workouts'
@@ -147,5 +148,27 @@ describe('sets', () => {
     it('returns an empty array when the exercise has never been logged', async () => {
       expect(await getPreviousSets(SQUAT)).toEqual([])
     })
+  })
+})
+
+describe('getWorkoutSetCounts', () => {
+  beforeEach(resetDatabase)
+
+  it('counts sets and exercises per workout', async () => {
+    const squat = await addExercise('Squat')
+    const bench = await addExercise('Bench press')
+    const first = await startWorkout()
+    const second = await startWorkout()
+    const empty = await startWorkout()
+    await addSet(first, squat, 5, 100)
+    await addSet(first, squat, 5, 100)
+    await addSet(first, bench, 8, 80)
+    await addSet(second, bench, 8, 80)
+
+    const counts = await getWorkoutSetCounts()
+
+    expect(counts.get(first)).toEqual({ exerciseCount: 2, setCount: 3 })
+    expect(counts.get(second)).toEqual({ exerciseCount: 1, setCount: 1 })
+    expect(counts.has(empty)).toBe(false)
   })
 })

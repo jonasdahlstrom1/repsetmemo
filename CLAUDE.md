@@ -89,13 +89,13 @@ Folders marked "planned" are created when the first file needs them.
 
 ```
 src/
-  components/   Reusable UI components, one folder each (Component.tsx + Component.module.css + Component.test.tsx), e.g. Layout/, BottomNav/, Button/, TextField/, NumberInput/, SetRow/, ExerciseItem/, AddExerciseForm/, AddRoutineForm/, RenameRoutineForm/, RoutineExerciseItem/, AddRoutineExerciseForm/, DeleteRoutineButton/, WorkoutExercise/
+  components/   Reusable UI components, one folder each (Component.tsx + Component.module.css + Component.test.tsx), e.g. Layout/, BottomNav/, Button/, TextField/, NumberInput/, SetRow/, ExerciseItem/, AddExerciseForm/, AddRoutineForm/, RenameRoutineForm/, RoutineExerciseItem/, AddRoutineExerciseForm/, ConfirmDeleteButton/, WorkoutExercise/, WorkoutList/
   pages/        Route-level pages (<Name>Page.tsx), wired up in routes.tsx; each sets its tab title with usePageTitle
   context/      (planned) React Context providers for global state
   db/           Dexie database setup (database.ts: schema and the `db` instance) and one data-access file per table (exercises.ts, routines.ts, workouts.ts, sets.ts), backup.ts (export/import), persist.ts (persistent storage) and assertExists.ts (reference checks used inside transactions). Exercise names are unique ignoring case and listed alphabetically (checked in code, not by the schema)
   hooks/        Live-query hooks over the db functions (useExercises.ts, useRoutines.ts, useWorkouts.ts, useSets.ts): undefined while loading, null for a missing record or an invalid id; page hooks usePageTitle.ts (tab title) and useFocusOnNavigate.ts (focus the new page heading)
   types/        Shared TypeScript types (models.ts: Exercise, Routine, Workout, WorkoutSet)
-  utils/        Small pure helper functions (normalizeName.ts, compareNames.ts, setValues.ts, parseSetInput.ts, isRecordId.ts, errorMessage.ts, formatExerciseCount.ts, moveItem.ts, prefillSet.ts, workoutExerciseIds.ts, formatWorkoutDate.ts, validateBackup.ts)
+  utils/        Small pure helper functions (normalizeName.ts, compareNames.ts, setValues.ts, parseSetInput.ts, isRecordId.ts, errorMessage.ts, formatExerciseCount.ts, moveItem.ts, prefillSet.ts, workoutExerciseIds.ts, formatWorkoutDate.ts, workoutSummary.ts, validateBackup.ts)
   styles/       Global CSS (global.css: variables incl. --bottom-nav-height for content that sticks above the navigation, reset, app shell, .visually-hidden)
   test/         Vitest setup (setup.ts: jest-dom matchers, fake-indexeddb, cleanup) and helpers (resetDatabase.ts)
   routes.tsx    Route table: every page inside the shared Layout
