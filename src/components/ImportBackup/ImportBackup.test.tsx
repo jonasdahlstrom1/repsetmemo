@@ -1,10 +1,16 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { exportAll } from '../../db/backup'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { exportAll, importAll } from '../../db/backup'
 import { addExercise, getExercises } from '../../db/exercises'
 import { resetDatabase } from '../../test/resetDatabase'
 import { ImportBackup } from './ImportBackup'
+
+// The real import, wrapped so a test can make it fail once
+vi.mock('../../db/backup', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../db/backup')>()
+  return { ...actual, importAll: vi.fn(actual.importAll) }
+})
 
 /**
  * Makes a backup file with the given exercises.
@@ -110,6 +116,33 @@ describe('ImportBackup', () => {
     expect(screen.getByText('new.json')).toBeInTheDocument()
     expect(screen.getByText(/has 1 exercise, 0 routines/)).toBeInTheDocument()
     expect(screen.queryByText(/has 2 exercises/)).not.toBeInTheDocument()
+  })
+
+  it('keeps the confirmation open when writing the backup fails', async () => {
+    const user = userEvent.setup()
+    await addExercise('Squat')
+    vi.mocked(importAll).mockRejectedValueOnce(new Error('Storage is full'))
+    render(<ImportBackup />)
+
+    await user.upload(screen.getByLabelText('Choose backup file'), backupFile())
+    await user.click(
+      await screen.findByRole('button', { name: 'Replace all data' }),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Nothing was changed. Storage is full',
+    )
+    const field = screen.getByLabelText('Choose backup file')
+    expect(field).not.toHaveAttribute('aria-invalid')
+    expect(field).not.toHaveAccessibleDescription()
+    expect((await getExercises()).map((e) => e.name)).toEqual(['Squat'])
+
+    await user.click(screen.getByRole('button', { name: 'Replace all data' }))
+
+    await waitFor(async () =>
+      expect((await getExercises()).map((e) => e.name)).toEqual(['Row']),
+    )
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('shows why an invalid file cannot be imported', async () => {
