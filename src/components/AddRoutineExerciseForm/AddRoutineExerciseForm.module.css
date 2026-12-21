@@ -1,0 +1,56 @@
+/*
+ * Sticks just above the bottom navigation, within thumb reach, while the
+ * list scrolls underneath. The page pushes it down with margin-top: auto
+ * when the list is short.
+ */
+.form {
+  position: sticky;
+  bottom: var(--bottom-nav-height);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+/* Keep focused elements above the form instead of behind it */
+:global(html):has(.form) {
+  scroll-padding-bottom: calc(var(--bottom-nav-height) + 7.5rem);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.select {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.select[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.error {
+  font-size: 0.875rem;
+  color: var(--color-danger);
+}
+
+/* Line up with the select, below its label */
+.button {
+  margin-top: calc(0.875rem * 1.5 + var(--space-1));
+}
