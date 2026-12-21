@@ -23,7 +23,7 @@ describe('ExportBackup', () => {
     // The status region is there from the start, so wait for its text
     await waitFor(() =>
       expect(screen.getByRole('status')).toHaveTextContent(
-        /^Exported 1 workout to repsetmemo-backup-\d{4}-\d{2}-\d{2}\.json$/,
+        /^Download started: repsetmemo-backup-\d{4}-\d{2}-\d{2}\.json with 1 workout$/,
       ),
     )
     const [data, fileName] = vi.mocked(downloadJson).mock.calls[0]

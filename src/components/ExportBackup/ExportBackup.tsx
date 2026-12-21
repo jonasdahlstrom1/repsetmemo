@@ -8,8 +8,8 @@ import { Button } from '../Button/Button'
 import styles from './ExportBackup.module.css'
 
 /**
- * A button that downloads all data as a JSON backup file, then says what
- * was exported.
+ * A button that downloads all data as a JSON backup file, then names the
+ * file and how many workouts it has.
  *
  * @returns The export button and its message.
  */
@@ -28,7 +28,9 @@ export function ExportBackup() {
       const fileName = backupFileName(now)
       downloadJson(data, fileName)
       setMessage(
-        `Exported ${formatCount(data.workouts.length, 'workout')} to ${fileName}`,
+        // The browser does not say whether the file was saved, only that
+        // the download started
+        `Download started: ${fileName} with ${formatCount(data.workouts.length, 'workout')}`,
       )
     } catch (caught) {
       setMessage('')
