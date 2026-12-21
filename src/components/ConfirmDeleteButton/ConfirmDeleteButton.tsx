@@ -1,28 +1,36 @@
 import { useEffect, useRef, useState } from 'react'
 import { errorMessage } from '../../utils/errorMessage'
 import { Button } from '../Button/Button'
-import styles from './DeleteRoutineButton.module.css'
+import styles from './ConfirmDeleteButton.module.css'
 
-/** Props for {@link DeleteRoutineButton}. */
-export interface DeleteRoutineButtonProps {
-  /** The routine name, shown in the confirmation. */
-  routineName: string
-  /** Deletes the routine; return the delete's promise. */
+/** Props for {@link ConfirmDeleteButton}. */
+export interface ConfirmDeleteButtonProps {
+  /** Text of the button, e.g. "Delete routine". */
+  label: string
+  /** The question to confirm, e.g. "Delete Push? Workouts are kept." */
+  question: string
+  /** Accessible name of the confirm button, e.g. "Delete Push for good". */
+  confirmLabel: string
+  /** Deletes the item; return the delete's promise. */
   onDelete: () => Promise<void>
 }
 
 /**
- * A Delete routine button that asks for confirmation in place. Focus moves
- * to Cancel when the question appears and back to the button when it is
- * cancelled. A failed delete is shown below the buttons.
+ * A delete button that asks for confirmation in place, e.g. for a routine
+ * or a workout. Focus moves to Cancel when the question appears and back
+ * to the button when it is cancelled. A failed delete is shown below the
+ * buttons.
  *
- * @param props - The routine name and the delete handler.
+ * @param props - The button text, the question, the confirm label and the
+ *   delete handler.
  * @returns The button, or the confirmation.
  */
-export function DeleteRoutineButton({
-  routineName,
+export function ConfirmDeleteButton({
+  label,
+  question,
+  confirmLabel,
   onDelete,
-}: DeleteRoutineButtonProps) {
+}: ConfirmDeleteButtonProps) {
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
@@ -39,13 +47,13 @@ export function DeleteRoutineButton({
     }
   }, [confirming])
 
-  /** Closes the question and returns focus to the Delete routine button. */
+  /** Closes the question and returns focus to the delete button. */
   function cancel(): void {
     returnFocus.current = true
     setConfirming(false)
   }
 
-  /** Deletes the routine, or shows why it failed. */
+  /** Deletes the item, or shows why it failed. */
   async function confirm() {
     if (busy) {
       return
@@ -64,15 +72,13 @@ export function DeleteRoutineButton({
     <div className={styles.container}>
       {confirming ? (
         <div className={styles.confirm}>
-          <p className={styles.question}>
-            Delete {routineName}? Workouts started from it are kept.
-          </p>
+          <p className={styles.question}>{question}</p>
           <div className={styles.actions}>
             <Button
               variant="danger"
               onClick={confirm}
               disabled={busy}
-              aria-label={`Delete ${routineName} for good`}
+              aria-label={confirmLabel}
             >
               Delete
             </Button>
@@ -95,7 +101,7 @@ export function DeleteRoutineButton({
             setConfirming(true)
           }}
         >
-          Delete routine
+          {label}
         </Button>
       )}
       {error && (
