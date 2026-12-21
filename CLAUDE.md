@@ -96,7 +96,7 @@ src/
   hooks/        Live-query hooks over the db functions (useExercises.ts, useRoutines.ts, useWorkouts.ts, useSets.ts): undefined while loading, null for a missing record or an invalid id; page hooks usePageTitle.ts (tab title) and useFocusOnNavigate.ts (focus the new page heading) and useStoragePersisted.ts (storage state)
   types/        Shared TypeScript types (models.ts: Exercise, Routine, Workout, WorkoutSet)
   utils/        Small pure helper functions (normalizeName.ts, compareNames.ts, setValues.ts, parseSetInput.ts, isRecordId.ts, errorMessage.ts, formatExerciseCount.ts, moveItem.ts, prefillSet.ts, workoutExerciseIds.ts, formatWorkoutDate.ts, workoutSummary.ts, backupFileName.ts, formatBackupDate.ts, downloadJson.ts, readBackupFile.ts, formatBackupSummary.ts, validateBackup.ts)
-  styles/       Global CSS (global.css: variables incl. --bottom-nav-height for content that sticks above the navigation, reset, app shell, .visually-hidden)
+  styles/       Global CSS (global.css: variables incl. --bottom-nav-height for content that sticks above the navigation, reset, app shell, .visually-hidden) and shared CSS Modules (stickyForm.module.css: the add forms that stick above the navigation)
   test/         Vitest setup (setup.ts: jest-dom matchers, fake-indexeddb, cleanup) and helpers (resetDatabase.ts)
   routes.tsx    Route table: every page inside the shared Layout
   App.tsx       Creates the browser router from routes.tsx
