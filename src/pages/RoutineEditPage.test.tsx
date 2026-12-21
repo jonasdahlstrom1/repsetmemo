@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -113,6 +119,31 @@ describe('RoutineEditPage', () => {
     expect(
       screen.getByText('All your exercises are in this routine.'),
     ).toBeInTheDocument()
+  })
+
+  it('keeps every change when buttons are tapped in quick succession', async () => {
+    const { squat, bench, row, routineId } = await seed()
+    renderAt(`/routines/${routineId}`)
+    const moveDown = await screen.findByRole('button', {
+      name: 'Move Squat down',
+    })
+    const add = screen.getByRole('button', { name: 'Add' })
+
+    // Both taps land before the first change is saved
+    fireEvent.click(moveDown)
+    fireEvent.click(add)
+
+    await waitFor(async () =>
+      expect((await getRoutine(routineId))?.exerciseIds).toEqual([
+        bench,
+        squat,
+        row,
+      ]),
+    )
+    await waitFor(async () =>
+      expect(await listedNames()).toEqual(['Bench press', 'Squat', 'Row']),
+    )
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('removes an exercise and moves focus to the list heading', async () => {

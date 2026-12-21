@@ -7,13 +7,17 @@ import {
   RoutineExerciseItem,
   type RoutineExerciseAction,
 } from '../components/RoutineExerciseItem/RoutineExerciseItem'
-import { deleteRoutine, setRoutineExercises } from '../db/routines'
+import {
+  addRoutineExercise,
+  deleteRoutine,
+  moveRoutineExercise,
+  removeRoutineExercise,
+} from '../db/routines'
 import { useExercises } from '../hooks/useExercises'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useRoutine } from '../hooks/useRoutines'
 import type { Exercise, Routine } from '../types/models'
 import { errorMessage } from '../utils/errorMessage'
-import { moveItem } from '../utils/moveItem'
 import styles from './RoutineEditPage.module.css'
 
 /**
@@ -84,7 +88,6 @@ function RoutineEditor({ routine, exercises, onStatus }: RoutineEditorProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const listRef = useRef<HTMLOListElement>(null)
   const pendingFocus = useRef<PendingFocus | null>(null)
-  const saving = useRef(false)
   const [error, setError] = useState<string>()
 
   const names = new Map(
@@ -110,33 +113,32 @@ function RoutineEditor({ routine, exercises, onStatus }: RoutineEditorProps) {
   }, [exerciseIds])
 
   /**
-   * Saves a new exercise order. Ignored while another change is saving,
-   * so quick taps cannot work on an outdated order.
+   * Runs one change to the routine's exercises, then announces it. Each
+   * change reads the stored order itself, so quick taps never work on an
+   * outdated list and none of them is dropped.
    *
-   * @param ids - The new exercise ids, in order.
+   * @param change - Starts the change in the data layer.
    * @param message - What to announce when saved.
-   * @param focus - The button to focus after the list updates.
+   * @param focus - The button to focus after the list updates, if any.
    * @returns A promise that rejects if saving fails.
    */
   async function save(
-    ids: number[],
+    change: () => Promise<void>,
     message: string,
     focus: PendingFocus | null,
   ): Promise<void> {
-    if (saving.current) {
-      return
+    if (focus) {
+      pendingFocus.current = focus
     }
-    saving.current = true
-    pendingFocus.current = focus
     try {
-      await setRoutineExercises(routine.id, ids)
+      await change()
       setError(undefined)
       onStatus(message)
     } catch (caught) {
-      pendingFocus.current = null
+      if (focus && pendingFocus.current === focus) {
+        pendingFocus.current = null
+      }
       throw caught
-    } finally {
-      saving.current = false
     }
   }
 
@@ -160,7 +162,7 @@ function RoutineEditor({ routine, exercises, onStatus }: RoutineEditorProps) {
     const name = names.get(exerciseId)
     runChange(
       save(
-        moveItem(exerciseIds, index, offset),
+        () => moveRoutineExercise(routine.id, exerciseId, offset),
         `Moved ${name} to position ${index + offset + 1} of ${exerciseIds.length}`,
         { exerciseId, action: offset < 0 ? 'up' : 'down' },
       ),
@@ -175,7 +177,7 @@ function RoutineEditor({ routine, exercises, onStatus }: RoutineEditorProps) {
   function handleRemove(exerciseId: number): void {
     runChange(
       save(
-        exerciseIds.filter((id) => id !== exerciseId),
+        () => removeRoutineExercise(routine.id, exerciseId),
         `Removed ${names.get(exerciseId)}`,
         { exerciseId, action: 'remove' },
       ),
@@ -190,7 +192,7 @@ function RoutineEditor({ routine, exercises, onStatus }: RoutineEditorProps) {
    */
   function handleAdd(exerciseId: number): Promise<void> {
     return save(
-      [...exerciseIds, exerciseId],
+      () => addRoutineExercise(routine.id, exerciseId),
       `Added ${names.get(exerciseId)}`,
       null,
     )
