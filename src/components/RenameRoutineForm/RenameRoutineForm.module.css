@@ -1,0 +1,11 @@
+.form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--space-2);
+}
+
+/* Line up with the input, below its label */
+.button {
+  margin-top: calc(0.875rem * 1.5 + var(--space-1));
+}
