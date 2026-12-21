@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import type { Exercise } from '../../types/models'
 import { errorMessage } from '../../utils/errorMessage'
 import { Button } from '../Button/Button'
+import formStyles from '../../styles/stickyForm.module.css'
 import styles from './AddRoutineExerciseForm.module.css'
 
 /** Props for {@link AddRoutineExerciseForm}. */
@@ -62,7 +63,7 @@ export function AddRoutineExerciseForm({
 
   return (
     <form
-      className={styles.form}
+      className={formStyles.form}
       onSubmit={handleSubmit}
       aria-label={formLabel}
       noValidate
@@ -91,7 +92,7 @@ export function AddRoutineExerciseForm({
           </p>
         )}
       </div>
-      <Button type="submit" className={styles.button} disabled={busy}>
+      <Button type="submit" className={formStyles.button} disabled={busy}>
         Add
       </Button>
     </form>

@@ -3,7 +3,7 @@ import { addExercise } from '../../db/exercises'
 import { errorMessage } from '../../utils/errorMessage'
 import { Button } from '../Button/Button'
 import { TextField } from '../TextField/TextField'
-import styles from './AddExerciseForm.module.css'
+import styles from '../../styles/stickyForm.module.css'
 
 /** Props for {@link AddExerciseForm}. */
 export interface AddExerciseFormProps {

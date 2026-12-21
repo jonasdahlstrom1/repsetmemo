@@ -3,7 +3,7 @@ import { addRoutine } from '../../db/routines'
 import { errorMessage } from '../../utils/errorMessage'
 import { Button } from '../Button/Button'
 import { TextField } from '../TextField/TextField'
-import styles from './AddRoutineForm.module.css'
+import styles from '../../styles/stickyForm.module.css'
 
 /** Props for {@link AddRoutineForm}. */
 export interface AddRoutineFormProps {

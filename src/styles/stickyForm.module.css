@@ -1,4 +1,7 @@
 /*
+ * Shared by the add forms (AddExerciseForm, AddRoutineForm,
+ * AddRoutineExerciseForm): a one-field form with a submit button.
+ *
  * Sticks just above the bottom navigation, within thumb reach, while the
  * list scrolls underneath. The page pushes it down with margin-top: auto
  * when the list is short.
@@ -16,12 +19,16 @@
   background: var(--color-bg);
 }
 
-/* Keep focused elements above the form instead of behind it */
+/*
+ * While the form is on the page, the browser keeps focused elements above
+ * it and the navigation instead of scrolling them in behind (room for the
+ * label, field, padding and one line of error text).
+ */
 :global(html):has(.form) {
   scroll-padding-bottom: calc(var(--bottom-nav-height) + 7.5rem);
 }
 
-/* Line up with the input, below its label */
+/* Line up with the field, below its label */
 .button {
   margin-top: calc(0.875rem * 1.5 + var(--space-1));
 }
