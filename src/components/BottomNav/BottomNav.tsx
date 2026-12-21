@@ -5,7 +5,10 @@ import styles from './BottomNav.module.css'
 interface NavItem {
   to: string
   label: string
-  /** Other paths that belong to this section, e.g. exercises to routines. */
+  /**
+   * Other paths that belong to this section, e.g. exercises to routines and
+   * workouts to history (every workout is listed there).
+   */
   sectionPaths?: string[]
 }
 
@@ -13,7 +16,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Home' },
   { to: '/routines', label: 'Routines', sectionPaths: ['/exercises'] },
-  { to: '/history', label: 'History' },
+  { to: '/history', label: 'History', sectionPaths: ['/workouts'] },
   { to: '/settings', label: 'Settings' },
 ]
 
@@ -35,7 +38,8 @@ function isInSection(pathname: string, sectionPath: string): boolean {
 /**
  * Navigation bar fixed to the bottom of the screen, within thumb reach.
  * The link for the current section is marked with `aria-current="page"`,
- * also on its sub-pages (e.g. Routines on `/routines/3` and `/exercises`).
+ * also on its sub-pages (e.g. Routines on `/routines/3` and `/exercises`,
+ * History on `/workouts/7`).
  *
  * @returns The bottom navigation.
  */
