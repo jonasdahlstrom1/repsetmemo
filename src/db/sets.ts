@@ -1,4 +1,4 @@
-import type { WorkoutSet } from '../types/models'
+import type { WorkoutSet, WorkoutSetCount } from '../types/models'
 import { isValidReps, isValidWeightKg } from '../utils/setValues'
 import { assertExercisesExist, assertWorkoutExists } from './assertExists'
 import { db } from './database'
@@ -155,13 +155,6 @@ function assertValidSetValues(reps: number, weightKg: number): void {
   if (!isValidWeightKg(weightKg)) {
     throw new Error('Weight must be zero or more kg')
   }
-}
-
-/** How much was logged in one workout. */
-export interface WorkoutSetCount {
-  /** Exercises with at least one logged set. */
-  exerciseCount: number
-  setCount: number
 }
 
 /**

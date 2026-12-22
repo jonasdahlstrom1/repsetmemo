@@ -1,5 +1,4 @@
-import type { WorkoutSetCount } from '../db/sets'
-import type { Routine, Workout } from '../types/models'
+import type { Routine, Workout, WorkoutSetCount } from '../types/models'
 import { formatExerciseCount } from './formatExerciseCount'
 
 /**
