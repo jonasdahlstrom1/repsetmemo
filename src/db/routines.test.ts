@@ -11,7 +11,6 @@ import {
   moveRoutineExercise,
   removeRoutineExercise,
   renameRoutine,
-  setRoutineExercises,
 } from './routines'
 
 describe('routines', () => {
@@ -69,34 +68,17 @@ describe('routines', () => {
     expect((await getRoutine(id))?.name).toBe('Push day')
   })
 
-  it('replaces the exercises in the given order', async () => {
-    const id = await addRoutine('Push', [squat, bench])
-
-    await setRoutineExercises(id, [bench, squat, press])
-
-    expect((await getRoutine(id))?.exerciseIds).toEqual([bench, squat, press])
-  })
-
-  it('rejects updates to a routine that does not exist', async () => {
+  it('rejects renaming a routine that does not exist', async () => {
     await expect(renameRoutine(999, 'Push')).rejects.toThrow(
       'Routine 999 does not exist',
     )
-    await expect(setRoutineExercises(999, [])).rejects.toThrow(
-      'Routine 999 does not exist',
-    )
   })
 
-  it('rejects exercises that do not exist and changes nothing', async () => {
+  it('rejects a new routine with exercises that do not exist', async () => {
     await expect(addRoutine('Push', [squat, 999])).rejects.toThrow(
       'Exercise 999 does not exist',
     )
     expect(await db.routines.count()).toBe(0)
-
-    const id = await addRoutine('Legs', [squat])
-    await expect(setRoutineExercises(id, [squat, 999])).rejects.toThrow(
-      'Exercise 999 does not exist',
-    )
-    expect((await getRoutine(id))?.exerciseIds).toEqual([squat])
   })
 
   it('adds an exercise at the end', async () => {

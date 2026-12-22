@@ -57,25 +57,6 @@ export async function renameRoutine(id: number, name: string): Promise<void> {
 }
 
 /**
- * Replaces the exercises of a routine, e.g. after adding, removing or
- * reordering them.
- *
- * @param id - The routine id.
- * @param exerciseIds - Exercise ids in the order they are performed.
- * @returns A promise that resolves when the routine is updated.
- * @throws Error if the routine or an exercise does not exist.
- */
-export async function setRoutineExercises(
-  id: number,
-  exerciseIds: number[],
-): Promise<void> {
-  await db.transaction('rw', db.routines, db.exercises, async () => {
-    await assertExercisesExist(exerciseIds)
-    await updateRoutine(id, { exerciseIds })
-  })
-}
-
-/**
  * Adds an exercise at the end of a routine. The current list is read
  * inside the transaction, so changes made at the same time are kept.
  *
