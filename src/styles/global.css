@@ -133,6 +133,20 @@ button {
   outline-offset: 2px;
 }
 
+/*
+ * A link in running text. The padding makes the touch target 44 px high,
+ * and the equal negative margin keeps the line spacing of the text.
+ */
+.text-link {
+  --text-link-padding: calc((var(--touch-target) - 1lh) / 2);
+  display: inline-block;
+  min-width: var(--touch-target);
+  padding-block: var(--text-link-padding);
+  margin-block: calc(var(--text-link-padding) * -1);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
 /* Read by screen readers, not shown, e.g. a label for a field in a row */
 .visually-hidden {
   position: absolute;

@@ -10,12 +10,6 @@
   color: var(--color-text-muted);
 }
 
-.message a,
-.footerMessage a {
-  color: var(--color-primary);
-  font-weight: 600;
-}
-
 /* Sits right below the heading */
 .summary {
   display: flex;

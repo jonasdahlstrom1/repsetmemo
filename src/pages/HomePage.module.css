@@ -21,11 +21,6 @@
   color: var(--color-text-muted);
 }
 
-.message a {
-  color: var(--color-primary);
-  font-weight: 600;
-}
-
 .list {
   display: flex;
   flex-direction: column;

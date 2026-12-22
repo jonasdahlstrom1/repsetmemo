@@ -77,8 +77,11 @@ export function HomePage() {
           <p className={styles.message}>Loading…</p>
         ) : routines.length === 0 ? (
           <p className={styles.message}>
-            No routines yet. <Link to="/routines">Create a routine</Link> to
-            start from it next time.
+            No routines yet.{' '}
+            <Link to="/routines" className="text-link">
+              Create a routine
+            </Link>{' '}
+            to start from it next time.
           </p>
         ) : (
           <ul className={styles.list}>

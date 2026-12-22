@@ -49,3 +49,10 @@ export interface WorkoutSet {
   /** Position among the sets of this exercise in this workout, from 0. */
   order: number
 }
+
+/** How much was logged in one workout. */
+export interface WorkoutSetCount {
+  /** Exercises with at least one logged set. */
+  exerciseCount: number
+  setCount: number
+}

@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
-import type { WorkoutSetCount } from '../../db/sets'
-import type { Routine, Workout } from '../../types/models'
+import type { Routine, Workout, WorkoutSetCount } from '../../types/models'
 import { formatWorkoutDate } from '../../utils/formatWorkoutDate'
 import { formatSetCount, workoutTitle } from '../../utils/workoutSummary'
 import styles from './WorkoutList.module.css'

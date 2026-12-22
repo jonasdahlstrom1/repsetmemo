@@ -3,9 +3,8 @@ import {
   getPreviousSets,
   getSetsForWorkout,
   getWorkoutSetCounts,
-  type WorkoutSetCount,
 } from '../db/sets'
-import type { WorkoutSet } from '../types/models'
+import type { WorkoutSet, WorkoutSetCount } from '../types/models'
 import { isRecordId } from '../utils/isRecordId'
 
 /**

@@ -47,8 +47,3 @@
   border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
 }
-
-.footerMessage a {
-  color: var(--color-primary);
-  font-weight: 600;
-}

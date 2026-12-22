@@ -11,6 +11,7 @@ import { useWorkoutSets } from '../hooks/useSets'
 import { addWorkoutExercise, deleteWorkout } from '../db/workouts'
 import { useWorkout } from '../hooks/useWorkouts'
 import type { Exercise, Routine, Workout, WorkoutSet } from '../types/models'
+import { formatCount } from '../utils/formatCount'
 import { formatWorkoutDate } from '../utils/formatWorkoutDate'
 import { workoutExerciseIds } from '../utils/workoutExerciseIds'
 import { workoutTitle } from '../utils/workoutSummary'
@@ -49,7 +50,10 @@ export function WorkoutPage() {
       </p>
       {workout === null ? (
         <p className={styles.message}>
-          Workout not found. <Link to="/">Start a new workout</Link>
+          Workout not found.{' '}
+          <Link to="/" className="text-link">
+            Start a new workout
+          </Link>
         </p>
       ) : loading ? (
         <p className={styles.message}>Loading…</p>
@@ -156,7 +160,7 @@ function WorkoutLog({
         question={
           sets.length === 0
             ? 'Delete this empty workout?'
-            : `Delete this workout and its ${sets.length === 1 ? '1 set' : `${sets.length} sets`}?`
+            : `Delete this workout and its ${formatCount(sets.length, 'set')}?`
         }
         confirmLabel="Delete this workout for good"
         onDelete={handleDelete}
@@ -164,7 +168,9 @@ function WorkoutLog({
       {exercises.length === 0 ? (
         <p className={styles.footerMessage}>
           You have no exercises yet.{' '}
-          <Link to="/exercises">Create exercises</Link>
+          <Link to="/exercises" className="text-link">
+            Create exercises
+          </Link>
         </p>
       ) : (
         available.length > 0 && (

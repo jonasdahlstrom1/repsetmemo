@@ -244,7 +244,9 @@ function RoutineEditor({ routine, exercises, onStatus }: RoutineEditorProps) {
       {exercises.length === 0 ? (
         <p className={styles.footerMessage}>
           You have no exercises yet.{' '}
-          <Link to="/exercises">Create exercises</Link>
+          <Link to="/exercises" className="text-link">
+            Create exercises
+          </Link>
         </p>
       ) : available.length === 0 ? (
         <p className={styles.footerMessage}>
