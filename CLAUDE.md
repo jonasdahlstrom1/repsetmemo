@@ -93,12 +93,12 @@ src/
   pages/        Route-level pages (<Name>Page.tsx), wired up in routes.tsx; each sets its tab title with usePageTitle
   context/      (planned) React Context providers for global state
   db/           Dexie database setup (database.ts: schema and the `db` instance) and one data-access file per table (exercises.ts, routines.ts, workouts.ts, sets.ts), backup.ts (export/import), persist.ts (persistent storage) and assertExists.ts (reference checks used inside transactions). Exercise names are unique ignoring case and listed alphabetically (checked in code, not by the schema)
-  hooks/        Live-query hooks over the db functions (useExercises.ts, useRoutines.ts, useWorkouts.ts, useSets.ts): undefined while loading, null for a missing record or an invalid id; page hooks usePageTitle.ts (tab title) and useFocusOnNavigate.ts (focus the new page heading) and useStoragePersisted.ts (storage state)
+  hooks/        Live-query hooks over the db functions, built on useDatabaseQuery.ts so a failed read shows the error page (useExercises.ts, useRoutines.ts, useWorkouts.ts, useSets.ts): undefined while loading, null for a missing record or an invalid id; page hooks usePageTitle.ts (tab title) and useFocusOnNavigate.ts (focus the new page heading) and useStoragePersisted.ts (storage state)
   types/        Shared TypeScript types (models.ts: Exercise, Routine, Workout, WorkoutSet, WorkoutSetCount)
   utils/        Small pure helper functions (normalizeName.ts, compareNames.ts, setValues.ts, parseSetInput.ts, isRecordId.ts, errorMessage.ts, formatExerciseCount.ts, moveItem.ts, prefillSet.ts, workoutExerciseIds.ts, formatWorkoutDate.ts, workoutSummary.ts, backupFileName.ts, formatBackupDate.ts, downloadJson.ts, readBackupFile.ts, formatBackupSummary.ts, formatCount.ts, validateBackup.ts)
   styles/       Global CSS (global.css: variables incl. --bottom-nav-height for content that sticks above the navigation, reset, app shell, .visually-hidden, .text-link for links in running text) and shared CSS Modules (stickyForm.module.css: the add forms that stick above the navigation)
   test/         Vitest setup (setup.ts: jest-dom matchers, fake-indexeddb, cleanup) and helpers (resetDatabase.ts)
-  routes.tsx    Route table: every page inside the shared Layout
+  routes.tsx    Route table: every page inside the shared Layout, with ErrorPage shown there when a page fails
   App.tsx       Creates the browser router from routes.tsx
   App.test.tsx  Routing and navigation tests
   main.tsx      Entry point

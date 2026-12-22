@@ -1,7 +1,7 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { getRoutine, getRoutines } from '../db/routines'
 import type { Routine } from '../types/models'
 import { isRecordId } from '../utils/isRecordId'
+import { useDatabaseQuery } from './useDatabaseQuery'
 
 /**
  * All routines, sorted by name. Updates automatically when routines
@@ -10,7 +10,7 @@ import { isRecordId } from '../utils/isRecordId'
  * @returns The routines, or undefined while loading.
  */
 export function useRoutines(): Routine[] | undefined {
-  return useLiveQuery(getRoutines)
+  return useDatabaseQuery(getRoutines)
 }
 
 /**
@@ -21,7 +21,7 @@ export function useRoutines(): Routine[] | undefined {
  *   valid id (such as NaN), or undefined while loading.
  */
 export function useRoutine(id: number): Routine | null | undefined {
-  return useLiveQuery(
+  return useDatabaseQuery(
     async () => (isRecordId(id) ? ((await getRoutine(id)) ?? null) : null),
     [id],
   )
