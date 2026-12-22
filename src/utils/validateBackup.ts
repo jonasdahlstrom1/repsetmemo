@@ -8,6 +8,14 @@ export const BACKUP_APP = 'repsetmemo'
 /** Version of the backup file format (not the database schema). */
 export const BACKUP_VERSION = 1
 
+/**
+ * The highest id a backup may contain. IndexedDB continues counting from
+ * the highest id ever stored, even after a table is cleared, and refuses
+ * new records at 2^53. A higher id could therefore block a table for good;
+ * this limit is far above real use and leaves plenty of room to count on.
+ */
+export const MAX_BACKUP_ID = 1_000_000_000
+
 /** The contents of a backup file. */
 export interface BackupData {
   app: typeof BACKUP_APP
@@ -32,7 +40,8 @@ type UnknownRecord = Record<string, unknown>
 /**
  * Validates parsed backup JSON. Checks the format, every record, unique ids
  * and names, and that references between records point to existing records.
- * Unknown fields are dropped from the returned data.
+ * Unknown fields and links to deleted routines are dropped from the
+ * returned data.
  *
  * @param input - The parsed JSON of a backup file.
  * @returns The cleaned backup data, or the first problem found.
@@ -43,7 +52,7 @@ export function validateBackup(input: unknown): BackupValidationResult {
     assertUniqueIds(data)
     assertUniqueExerciseNames(data.exercises)
     assertReferencesExist(data)
-    return { ok: true, data }
+    return { ok: true, data: unlinkDeletedRoutines(data) }
   } catch (error) {
     if (error instanceof BackupError) {
       return { ok: false, error: error.message }
@@ -65,7 +74,11 @@ function parseBackup(input: unknown): BackupData {
     throw new BackupError('Not a RepSetMemo backup')
   }
   if (root.version !== BACKUP_VERSION) {
-    throw new BackupError(`Unsupported backup version: ${String(root.version)}`)
+    throw new BackupError(
+      typeof root.version === 'number'
+        ? `Unsupported backup version: ${root.version}`
+        : 'Unsupported backup version',
+    )
   }
   return {
     app: BACKUP_APP,
@@ -204,7 +217,8 @@ function assertUniqueExerciseNames(exercises: Exercise[]): void {
 /**
  * Checks that routines, workouts and sets only refer to records in the
  * backup.
- * A workout's routineId may refer to a deleted routine, which is allowed.
+ * A workout's routineId may refer to a deleted routine, which is allowed
+ * (see `unlinkDeletedRoutines`).
  *
  * @param data - The parsed backup.
  * @throws BackupError describing the first broken reference.
@@ -243,6 +257,26 @@ function assertReferencesExist(data: BackupData): void {
 }
 
 /**
+ * Removes the routine from workouts whose routine is not in the backup. In
+ * a new browser, ids are counted from the highest one restored, so a new
+ * routine could otherwise get the deleted routine's id and take over its
+ * old workouts.
+ *
+ * @param data - The parsed backup.
+ * @returns The backup, where every routineId refers to a routine in it.
+ */
+function unlinkDeletedRoutines(data: BackupData): BackupData {
+  const routineIds = new Set(data.routines.map((routine) => routine.id))
+  const workouts = data.workouts.map((workout) => {
+    const { routineId, ...unlinked } = workout
+    return routineId === undefined || routineIds.has(routineId)
+      ? workout
+      : unlinked
+  })
+  return { ...data, workouts }
+}
+
+/**
  * Ensures a value is a plain object.
  *
  * @param value - The value to check.
@@ -272,7 +306,7 @@ function readArray(root: UnknownRecord, key: string): unknown[] {
 }
 
 /**
- * Reads an id field: a positive integer.
+ * Reads an id field: a positive integer up to `MAX_BACKUP_ID`.
  *
  * @param record - The record.
  * @param key - The field name.
@@ -283,6 +317,9 @@ function readId(record: UnknownRecord, key: string, path: string): number {
   const value = record[key]
   if (!isPositiveInteger(value)) {
     throw new BackupError(`${path}.${key} must be a positive whole number`)
+  }
+  if (value > MAX_BACKUP_ID) {
+    throw new BackupError(`${path}.${key} is too large`)
   }
   return value
 }
