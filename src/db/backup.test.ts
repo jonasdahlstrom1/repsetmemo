@@ -3,9 +3,9 @@ import { resetDatabase } from '../test/resetDatabase'
 import { exportAll, importAll } from './backup'
 import { db } from './database'
 import { addExercise, getExercises } from './exercises'
-import { addRoutine } from './routines'
+import { addRoutine, deleteRoutine } from './routines'
 import { addSet } from './sets'
-import { startWorkout } from './workouts'
+import { getWorkouts, startWorkout } from './workouts'
 
 /**
  * Fills the database with one of each record.
@@ -76,6 +76,33 @@ describe('backup', () => {
       'Invalid backup: Not a RepSetMemo backup',
     )
     expect(await exportAll(new Date(before.exportedAt))).toEqual(before)
+  })
+
+  it('rejects an id so large that no more records could be added', async () => {
+    await seed()
+    const backup = await exportAll()
+    backup.exercises.push({ id: 2 ** 53, name: 'Row' })
+
+    await expect(importAll(backup)).rejects.toThrow('id is too large')
+
+    expect(await addExercise('Deadlift')).toBeGreaterThan(0)
+  })
+
+  it('does not link old workouts to a routine created after a restore', async () => {
+    await addRoutine('Push')
+    const deletedId = await addRoutine('Pull')
+    await startWorkout(deletedId)
+    await deleteRoutine(deletedId)
+    const backup = await exportAll()
+    // A new browser: unlike clearing, this also restarts the id counters
+    await db.delete()
+    await db.open()
+    await importAll(backup)
+
+    // The next routine gets the deleted routine's id
+    expect(await addRoutine('Legs')).toBe(deletedId)
+
+    expect((await getWorkouts())[0].routineId).toBeUndefined()
   })
 
   it('rolls back everything when writing fails halfway', async () => {

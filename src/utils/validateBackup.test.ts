@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { validateBackup, type BackupData } from './validateBackup'
+import {
+  MAX_BACKUP_ID,
+  validateBackup,
+  type BackupData,
+} from './validateBackup'
 
 /**
  * Builds a valid backup that tests can break one field at a time.
@@ -49,11 +53,25 @@ describe('validateBackup', () => {
     })
   })
 
-  it('accepts a workout whose routine was deleted', () => {
+  it('unlinks a workout from a routine that was deleted', () => {
     const backup = validBackup()
     backup.routines = []
 
+    const result = validateBackup(backup)
+
+    expect(result.ok && result.data.workouts[0]).toEqual({
+      id: 1,
+      date: '2026-12-01T18:00:00.000Z',
+    })
+  })
+
+  it('accepts the highest allowed id but not a higher one', () => {
+    const backup = validBackup()
+    backup.sets[0].id = MAX_BACKUP_ID
     expect(validateBackup(backup).ok).toBe(true)
+
+    backup.sets[0].id = MAX_BACKUP_ID + 1
+    expect(errorOf(backup)).toBe('sets[0].id is too large')
   })
 
   it('drops unknown fields and trims names', () => {
@@ -80,6 +98,11 @@ describe('validateBackup', () => {
     [[], 'Backup must be an object'],
     [{ ...validBackup(), app: 'other' }, 'Not a RepSetMemo backup'],
     [{ ...validBackup(), version: 2 }, 'Unsupported backup version: 2'],
+    [
+      // An object that cannot be turned into text
+      { ...validBackup(), version: { toString: 1, valueOf: 1 } },
+      'Unsupported backup version',
+    ],
     [
       { ...validBackup(), exportedAt: 'soon' },
       'Backup.exportedAt must be a date',
