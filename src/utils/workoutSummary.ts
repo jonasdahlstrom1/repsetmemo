@@ -1,4 +1,5 @@
 import type { Routine, Workout, WorkoutSetCount } from '../types/models'
+import { formatCount } from './formatCount'
 import { formatExerciseCount } from './formatExerciseCount'
 
 /**
@@ -28,6 +29,6 @@ export function formatSetCount(count: WorkoutSetCount | undefined): string {
   if (!count) {
     return 'No sets logged'
   }
-  const sets = count.setCount === 1 ? '1 set' : `${count.setCount} sets`
+  const sets = formatCount(count.setCount, 'set')
   return `${formatExerciseCount(count.exerciseCount)} · ${sets}`
 }

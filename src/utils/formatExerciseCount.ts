@@ -1,3 +1,5 @@
+import { formatCount } from './formatCount'
+
 /**
  * Describes how many exercises a routine has.
  *
@@ -5,8 +7,5 @@
  * @returns E.g. "No exercises", "1 exercise" or "3 exercises".
  */
 export function formatExerciseCount(count: number): string {
-  if (count === 0) {
-    return 'No exercises'
-  }
-  return count === 1 ? '1 exercise' : `${count} exercises`
+  return count === 0 ? 'No exercises' : formatCount(count, 'exercise')
 }

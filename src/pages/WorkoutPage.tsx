@@ -11,6 +11,7 @@ import { useWorkoutSets } from '../hooks/useSets'
 import { addWorkoutExercise, deleteWorkout } from '../db/workouts'
 import { useWorkout } from '../hooks/useWorkouts'
 import type { Exercise, Routine, Workout, WorkoutSet } from '../types/models'
+import { formatCount } from '../utils/formatCount'
 import { formatWorkoutDate } from '../utils/formatWorkoutDate'
 import { workoutExerciseIds } from '../utils/workoutExerciseIds'
 import { workoutTitle } from '../utils/workoutSummary'
@@ -156,7 +157,7 @@ function WorkoutLog({
         question={
           sets.length === 0
             ? 'Delete this empty workout?'
-            : `Delete this workout and its ${sets.length === 1 ? '1 set' : `${sets.length} sets`}?`
+            : `Delete this workout and its ${formatCount(sets.length, 'set')}?`
         }
         confirmLabel="Delete this workout for good"
         onDelete={handleDelete}
