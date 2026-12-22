@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import {
   getPreviousSets,
   getSetsForWorkout,
@@ -6,6 +5,7 @@ import {
 } from '../db/sets'
 import type { WorkoutSet, WorkoutSetCount } from '../types/models'
 import { isRecordId } from '../utils/isRecordId'
+import { useDatabaseQuery } from './useDatabaseQuery'
 
 /**
  * The sets logged in a workout. Updates automatically when sets are
@@ -16,7 +16,7 @@ import { isRecordId } from '../utils/isRecordId'
  *   id is not a valid id), or undefined while loading.
  */
 export function useWorkoutSets(workoutId: number): WorkoutSet[] | undefined {
-  return useLiveQuery(
+  return useDatabaseQuery(
     async () => (isRecordId(workoutId) ? getSetsForWorkout(workoutId) : []),
     [workoutId],
   )
@@ -35,7 +35,7 @@ export function usePreviousSets(
   exerciseId: number,
   currentWorkoutId: number,
 ): WorkoutSet[] | undefined {
-  return useLiveQuery(
+  return useDatabaseQuery(
     async () =>
       isRecordId(exerciseId)
         ? getPreviousSets(exerciseId, currentWorkoutId)
@@ -51,5 +51,5 @@ export function usePreviousSets(
  */
 export function useWorkoutSetCounts():
   Map<number, WorkoutSetCount> | undefined {
-  return useLiveQuery(getWorkoutSetCounts)
+  return useDatabaseQuery(getWorkoutSetCounts)
 }

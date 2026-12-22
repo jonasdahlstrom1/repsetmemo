@@ -1,7 +1,7 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { getWorkout, getWorkouts } from '../db/workouts'
 import type { Workout } from '../types/models'
 import { isRecordId } from '../utils/isRecordId'
+import { useDatabaseQuery } from './useDatabaseQuery'
 
 /**
  * All workouts, newest first. Updates automatically when workouts change.
@@ -9,7 +9,7 @@ import { isRecordId } from '../utils/isRecordId'
  * @returns The workouts, or undefined while loading.
  */
 export function useWorkouts(): Workout[] | undefined {
-  return useLiveQuery(getWorkouts)
+  return useDatabaseQuery(getWorkouts)
 }
 
 /**
@@ -20,7 +20,7 @@ export function useWorkouts(): Workout[] | undefined {
  *   valid id (such as NaN), or undefined while loading.
  */
 export function useWorkout(id: number): Workout | null | undefined {
-  return useLiveQuery(
+  return useDatabaseQuery(
     async () => (isRecordId(id) ? ((await getWorkout(id)) ?? null) : null),
     [id],
   )
