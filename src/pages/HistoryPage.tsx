@@ -27,7 +27,10 @@ export function HistoryPage() {
         <p className={styles.message}>Loading…</p>
       ) : workouts.length === 0 ? (
         <p className={styles.message}>
-          No workouts yet. <Link to="/">Start one</Link>
+          No workouts yet.{' '}
+          <Link to="/" className="text-link">
+            Start one
+          </Link>
         </p>
       ) : (
         <WorkoutList

@@ -50,7 +50,10 @@ export function WorkoutPage() {
       </p>
       {workout === null ? (
         <p className={styles.message}>
-          Workout not found. <Link to="/">Start a new workout</Link>
+          Workout not found.{' '}
+          <Link to="/" className="text-link">
+            Start a new workout
+          </Link>
         </p>
       ) : loading ? (
         <p className={styles.message}>Loading…</p>
@@ -165,7 +168,9 @@ function WorkoutLog({
       {exercises.length === 0 ? (
         <p className={styles.footerMessage}>
           You have no exercises yet.{' '}
-          <Link to="/exercises">Create exercises</Link>
+          <Link to="/exercises" className="text-link">
+            Create exercises
+          </Link>
         </p>
       ) : (
         available.length > 0 && (

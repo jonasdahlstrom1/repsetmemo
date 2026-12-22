@@ -12,7 +12,9 @@ export function NotFoundPage() {
     <>
       <h1>Page not found</h1>
       <p>
-        <Link to="/">Go to the start page</Link>
+        <Link to="/" className="text-link">
+          Go to the start page
+        </Link>
       </p>
     </>
   )
